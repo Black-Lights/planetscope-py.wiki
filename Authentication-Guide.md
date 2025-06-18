@@ -1,4 +1,3 @@
-# Authentication Guide
 
 This guide covers all aspects of authentication with planetscope-py, from basic setup to advanced configuration options.
 
