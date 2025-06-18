@@ -1,4 +1,4 @@
-# Troubleshooting
+
 
 Common issues and solutions for planetscope-py users. This guide covers installation problems, authentication issues, validation errors, and general troubleshooting strategies.
 
