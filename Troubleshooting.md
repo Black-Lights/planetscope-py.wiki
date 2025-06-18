@@ -12,12 +12,14 @@ First, run this comprehensive diagnostic script:
 #!/usr/bin/env python3
 """planetscope-py health check and diagnostics"""
 
+import sys
+
 def run_diagnostics():
     print(" planetscope-py Health Check")
     print("=" * 50)
     
     # 1. Check Python version
-    import sys
+    
     print(f"Python version: {sys.version}")
     if sys.version_info < (3, 10):
         print(" Python 3.10+ required")
