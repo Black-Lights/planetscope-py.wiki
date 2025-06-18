@@ -370,13 +370,18 @@ cat ~/.planet.json
 2. **Validate JSON:**
 ```python
 import json
-with open('~/.planet.json', 'r') as f:
+from pathlib import Path
+
+config_path = Path.home() / ".planet.json"
+print(f"Looking for config at: {config_path}")
+
+with open(config_path, 'r') as f:
     try:
         config = json.load(f)
-        print(" Valid JSON")
+        print("✓ Valid JSON")
         print(f"API key present: {'api_key' in config}")
     except json.JSONDecodeError as e:
-        print(f" Invalid JSON: {e}")
+        print(f"✗ Invalid JSON: {e}")
 ```
 
 3. **Fix permissions:**
