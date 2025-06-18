@@ -1,4 +1,3 @@
-# Installation & Setup
 
 This guide will help you install and configure planetscope-py for your development environment.
 
