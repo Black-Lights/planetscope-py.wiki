@@ -1,4 +1,3 @@
-# API Reference
 
 Complete reference documentation for planetscope-py library components currently available in Phase 1.
 
