@@ -3,68 +3,142 @@
 > **Professional Python library for PlanetScope satellite imagery analysis**
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Phase 1 Complete](https://img.shields.io/badge/Phase%201-Complete-green.svg)](#current-status)
+[![Complete](https://img.shields.io/badge/Status-Production%20Ready-green.svg)](#current-status)
 [![Test Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](#testing)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-##  Project Overview
+## Project Overview
 
-PlanetScope-py is a comprehensive Python library designed for remote sensing researchers, GIS analysts, and Earth observation professionals who need reliable tools for working with PlanetScope satellite imagery. The library provides a robust foundation for scene inventory management and sophisticated spatial-temporal analysis workflows.
+PlanetScope-py is a comprehensive Python library designed for remote sensing researchers, GIS analysts, and Earth observation professionals who need reliable tools for working with PlanetScope satellite imagery. The library provides a complete foundation for satellite imagery workflows, from scene discovery to advanced metadata analysis.
 
-##  Current Status
+## Current Status
 
-**Current Phase**: Phase 1 Complete (Foundation)  
-**Test Coverage**: 147/147 tests passing (100%)  
+**Status**: Production Ready  
+**Test Coverage**: 249/249 tests passing (100%)  
+**Real Planet API**: Fully integrated and tested  
 **Python Support**: 3.10+  
 **License**: MIT  
 
-###  Phase 1: Foundation (Complete)
+## Key Features
+
+### Scene Discovery System
+- **Advanced Search**: Spatiotemporal filtering with cloud cover, sun elevation, and quality thresholds
+- **Multi-geometry Support**: Points, polygons, and complex geometries with automatic validation
+- **Batch Operations**: Process multiple regions simultaneously with intelligent rate limiting
+- **Smart Filtering**: Quality-based scene selection with comprehensive metadata analysis
+
+### Metadata Processing Engine
+- **Comprehensive Analysis**: Extract 40+ metadata fields per scene including derived metrics
+- **Quality Assessment**: Automated suitability classification (Excellent/Good/Fair/Poor)
+- **Coverage Statistics**: Spatial overlap, temporal distribution, and gap analysis
+- **Smart Recommendations**: Actionable insights for optimal data selection
+
+### Advanced Performance System
+- **Intelligent Rate Limiting**: Per-endpoint rate limiting with automatic detection
+- **Circuit Breaker Pattern**: Prevents cascading failures during API issues
+- **Retry Logic**: Exponential backoff with jitter for maximum reliability
+- **Performance Monitoring**: Real-time metrics and system health monitoring
+
+### Robust Infrastructure
 - **Authentication System**: Hierarchical API key detection with secure credential management
 - **Configuration Management**: Multi-source configuration with environment variable support
 - **Input Validation**: Comprehensive geometry, date, and parameter validation
 - **Exception Handling**: Professional error hierarchy with detailed context and troubleshooting guidance
-- **Security**: API key masking, secure session management, and credential protection
 - **Cross-Platform**: Full compatibility with Windows, macOS, and Linux environments
 
-###  Phase 2: Planet API Integration (In Development)
-- Scene discovery and search functionality
-- Metadata processing and analysis
-- Rate limiting and retry strategies
-- API response caching and optimization
+## Architecture
 
-###  Planned Phases
-- **Phase 3**: Spatial Analysis Engine (Planned)
-- **Phase 4**: Temporal Analysis and Grid Compatibility (Planned)
-- **Phase 5**: Output Management and Integration (Planned)
-- **Phase 6**: Integration Testing and Documentation (Planned)
+```
+PlanetScope-py Architecture
+├── Core Infrastructure
+│   ├── Authentication & Security
+│   ├── Configuration Management
+│   ├── Input Validation & Utilities
+│   └── Exception Handling
+├── Planet API Integration
+│   ├── Scene Discovery (PlanetScopeQuery)
+│   ├── Metadata Processing (MetadataProcessor)
+│   └── Rate Limiting & Performance
+└── Advanced Features
+    ├── Batch Processing
+    ├── Quality Assessment
+    └── Performance Monitoring
+```
 
-##  Use Cases
+## Use Cases
 
-### Use Case 1: Complete Scene Inventory and Metadata Analysis
+### Use Case 1: Scene Discovery & Quality Assessment
+**Perfect for**: Data acquisition workflows, operational monitoring
 - Automated scene discovery through Planet API integration
-- Advanced metadata analysis capabilities
-- Flexible output options for data acquisition workflows
+- Advanced quality filtering with custom criteria
+- Comprehensive metadata analysis and quality scoring
+- Flexible output options for downstream analysis workflows
 
-### Use Case 2: Spatial and Temporal Density Analysis
+### Use Case 2: Spatial and Temporal Analysis
+**Perfect for**: Research applications, monitoring programs
 - Spatial density calculations using multiple optimized algorithms
 - Temporal pattern analysis for acquisition frequency assessment
-- Cross-platform grid compatibility for multi-sensor workflows
+- Coverage gap identification and optimization recommendations
+- Cross-platform compatibility for multi-sensor workflows
 
-##  Documentation
+## Real-World Performance
 
-- **[[Installation & Setup](https://claude.ai/chat/Installation-&-Setup)](Installation-&-Setup)** - Get started with planetscope-py
-- **[[Authentication Guide](https://claude.ai/chat/Authentication-Guide)](Authentication-Guide)** - Configure your Planet API credentials
-- **[[Phase 1: Foundation](https://claude.ai/chat/f2d0a1d7-f9da-44f6-be74-bdaf705b9d30)](Phase-1:-Foundation)** - Core utilities and infrastructure
-- **[[API Reference](https://claude.ai/chat/API-Reference)](API-Reference)** - Complete function documentation
-- **[[Tutorials & Examples](https://claude.ai/chat/Tutorials-&-Examples)](Tutorials-&-Examples)** - Step-by-step guides
-- **[[Troubleshooting](https://claude.ai/chat/Troubleshooting)](Troubleshooting)** - Common issues and solutions
+PlanetScope-py has been extensively tested with real Planet API integration:
+- **Large-scale queries**: 250+ scenes over 9,893 km² areas
+- **Complex geometries**: Milan metropolitan area polygon processing
+- **Rate limiting**: Zero API violations across extensive testing
+- **Error recovery**: Automatic retry with exponential backoff
+- **Quality metrics**: 96%+ quality scores for excellent scenes
 
-##  Quick Start
+## Quick Start
 
+### Basic Scene Search
 ```python
-from planetscope_py import PlanetAuth, PlanetScopeConfig
+from planetscope_py import PlanetScopeQuery
 
-# Initialize authentication (auto-detects API key)
+# Initialize query system (automatically detects API key)
+query = PlanetScopeQuery()
+
+# Define area of interest
+geometry = {
+    "type": "Point",
+    "coordinates": [9.1900, 45.4642]  # Milan, Italy
+}
+
+# Search for scenes
+results = query.search_scenes(
+    geometry=geometry,
+    start_date="2025-01-01",
+    end_date="2025-01-31",
+    cloud_cover_max=0.2,  # 20% maximum cloud cover
+    item_types=["PSScene"]
+)
+
+print(f"Found {len(results['features'])} scenes")
+```
+
+### Advanced Metadata Analysis
+```python
+from planetscope_py import MetadataProcessor
+from planetscope_py.utils import validate_geometry, calculate_area_km2
+
+# Process metadata for quality assessment
+processor = MetadataProcessor()
+assessment = processor.assess_coverage_quality(
+    scenes=results["features"],
+    target_geometry=geometry
+)
+
+print(f"Total scenes: {assessment['total_scenes']}")
+print(f"Quality distribution: {assessment['quality_analysis']['suitability_distribution']}")
+print(f"Recommendations: {assessment['recommendations']}")
+```
+
+### Authentication Setup
+```python
+from planetscope_py import PlanetAuth
+
+# Automatic authentication (detects from environment or config files)
 auth = PlanetAuth()
 print(f"Authentication successful: {auth.is_authenticated}")
 
@@ -72,52 +146,99 @@ print(f"Authentication successful: {auth.is_authenticated}")
 session = auth.get_session()
 response = session.get("https://api.planet.com/data/v1/")
 print(f"Planet API status: {response.status_code}")
-
-# Access configuration settings
-config = PlanetScopeConfig()
-print(f"Base URL: {config.base_url}")
 ```
 
-##  Target Users
+## Documentation
+
+### Getting Started
+- **[Installation & Setup](Installation-&-Setup)** - Get started with planetscope-py
+- **[Authentication Guide](Authentication-Guide)** - Configure your Planet API credentials
+
+### Core Features
+- **[Scene Discovery](Scene-Discovery)** - Advanced scene search and filtering
+- **[Metadata Analysis](Metadata-Analysis)** - Comprehensive quality assessment
+- **[Rate Limiting & Performance](Rate-Limiting-and-Performance)** - Performance optimization
+
+### Examples
+- **[Examples & Tutorials](Examples-and-Tutorials)** - Real-world workflow examples
+- **[Advanced Workflows](Advanced-Workflows)** - Complex multi-step processes
+- **[Performance Monitoring](Performance-Monitoring)** - System monitoring and optimization
+
+### Reference
+- **[Core API Reference](Core-API-Reference)** - Authentication, configuration, utilities
+- **[Planet API Reference](Planet-API-Reference)** - Scene discovery, metadata processing
+- **[Troubleshooting](Troubleshooting)** - Common issues and solutions
+
+## Target Users
 
 - **Remote sensing researchers** conducting environmental monitoring studies
-- **GIS analysts** working with satellite imagery
-- **Earth observation professionals** building specialized tools
+- **GIS analysts** working with satellite imagery for operational applications
+- **Earth observation professionals** building specialized analysis tools
 - **Environmental monitoring agencies** requiring operational satellite data analysis
 - **Academic institutions** engaged in remote sensing education and research
+- **Commercial organizations** developing satellite imagery applications
 
-##  Development Team
+## Installation
+
+### Standard Installation
+```bash
+pip install planetscope-py
+```
+
+### Development Installation
+```bash
+git clone https://github.com/Black-Lights/planetscope-py.git
+cd planetscope-py
+pip install -e .
+```
+
+### Prerequisites
+- Python 3.10 or higher
+- Planet API key (sign up at [planet.com](https://www.planet.com))
+- Internet connection for API access
+
+## Success Metrics
+
+| Metric | Target | Current Status |
+|--------|--------|----------------|
+| Test Coverage | >90% | 100% (249/249 tests) |
+| Python Support | 3.10+ | Implemented |
+| Cross-Platform | Windows/macOS/Linux | Validated |
+| API Integration | Full Planet API | Complete |
+| Documentation | Comprehensive | Complete |
+| Real-World Testing | Production Ready | Validated |
+
+## Development Team
 
 **Authors**: Ammar & Umayr  
 **Project Advisor**: Dr. Daniela Stroppiana  
 **Supervisor**: Prof. Giovanna Venuti  
 **Institution**: Politecnico di Milano - Geoinformatics Engineering Program
 
-##  Success Metrics
+## Contributing
 
-| Metric | Target | Current Status |
-|--------|--------|----------------|
-| Test Coverage | >90% |  100% (147/147 tests) |
-| Python Support | 3.10+ |  Implemented |
-| Cross-Platform | Windows/macOS/Linux |  Validated |
-| Documentation | Comprehensive |  In Progress |
+We welcome contributions! Please see our [Contributing Guide](Contributing-Guide) for details on:
+- Development setup and environment configuration
+- Code quality standards and linting requirements
+- Testing requirements and coverage expectations
+- Documentation guidelines and examples
+- Pull request process and review criteria
 
-##  Contributing
+## License
 
-We welcome contributions! Please see our [[Contributing Guide](https://claude.ai/chat/Contributing-Guide)](Contributing-Guide) for details on:
-- Development setup
-- Code quality standards
-- Testing requirements
-- Documentation guidelines
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
-##  License
-
-This project is licensed under the MIT License. See the [[LICENSE](https://claude.ai/chat/LICENSE)](LICENSE) file for details.
-
-##  Acknowledgments
+## Acknowledgments
 
 - **Planet Labs PBC** for providing the Planet API and PlanetScope imagery
 - **Open Source Community** for the excellent geospatial Python ecosystem
+- **Politecnico di Milano** for academic support and guidance
+
+## Support
+
+- **Documentation**: Complete guides and API reference available in this wiki
+- **GitHub Issues**: [Report bugs and request features](https://github.com/Black-Lights/planetscope-py/issues)
+- **GitHub Discussions**: [Ask questions and share ideas](https://github.com/Black-Lights/planetscope-py/discussions)
 
 ---
 
