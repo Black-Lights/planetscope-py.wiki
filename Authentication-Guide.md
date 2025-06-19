@@ -67,20 +67,11 @@ Perfect for persistent local development environments.
 ### Create Configuration File
 Create `~/.planet.json` in your home directory:
 
-**Windows:**
-```
-C:\Users\YourUsername\.planet.json
-```
-
-**Linux:**
-```
-/home/yourusername/.planet.json
-```
-
-**macOS:**
-```
-/Users/yourusername/.planet.json
-```
+| Operating System | Configuration Path |
+|------------------|-------------------|
+| **Linux** | `/home/username/.planet.json` |
+| **macOS** | `/Users/username/.planet.json` |
+| **Windows** | `C:\Users\username\.planet.json` |
 
 ### File Content
 ```json
@@ -113,14 +104,6 @@ nano ~/.planet.json
     "default_crs": "EPSG:4326"
 }
 ```
-
-### File Location by OS
-
-| Operating System | Configuration Path |
-|------------------|-------------------|
-| **Linux** | `/home/username/.planet.json` |
-| **macOS** | `/Users/username/.planet.json` |
-| **Windows** | `C:\Users\username\.planet.json` |
 
 ### Verification
 ```python
