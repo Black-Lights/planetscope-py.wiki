@@ -1,6 +1,6 @@
+# Troubleshooting
 
-
-Common issues and solutions for planetscope-py users. This guide covers installation problems, authentication issues, validation errors, and general troubleshooting strategies.
+Common issues and solutions for planetscope-py users. This guide covers installation problems, authentication issues, validation errors, API communication problems, and general troubleshooting strategies.
 
 ## Quick Diagnostics
 
@@ -15,77 +15,88 @@ First, run this comprehensive diagnostic script:
 import sys
 
 def run_diagnostics():
-    print(" planetscope-py Health Check")
+    print("planetscope-py Health Check")
     print("=" * 50)
     
     # 1. Check Python version
-    
     print(f"Python version: {sys.version}")
     if sys.version_info < (3, 10):
-        print(" Python 3.10+ required")
+        print("ERROR: Python 3.10+ required")
         return False
     else:
-        print(" Python version OK")
+        print("SUCCESS: Python version OK")
     
     # 2. Test imports
     try:
         import planetscope_py as psp
-        print(f" planetscope-py v{psp.__version__} imported")
+        print(f"SUCCESS: planetscope-py v{psp.__version__} imported")
         
-        from planetscope_py import PlanetAuth, PlanetScopeConfig
+        from planetscope_py import PlanetAuth, PlanetScopeConfig, PlanetScopeQuery, MetadataProcessor
         from planetscope_py.utils import validate_geometry
-        print(" Core components imported")
+        print("SUCCESS: Core components imported")
         
     except ImportError as e:
-        print(f" Import error: {e}")
+        print(f"ERROR: Import error: {e}")
         return False
     
     # 3. Test dependencies
     try:
         import requests, shapely, pyproj, numpy, pandas
-        print(" All dependencies available")
+        print("SUCCESS: All dependencies available")
     except ImportError as e:
-        print(f" Missing dependency: {e}")
+        print(f"ERROR: Missing dependency: {e}")
         return False
     
     # 4. Test configuration
     try:
         config = PlanetScopeConfig()
-        print(f" Configuration loaded: {config.base_url}")
+        print(f"SUCCESS: Configuration loaded: {config.base_url}")
     except Exception as e:
-        print(f" Configuration error: {e}")
+        print(f"ERROR: Configuration error: {e}")
         return False
     
     # 5. Test authentication (if API key available)
     try:
         auth = PlanetAuth()
-        print(f" Authentication configured: {auth.api_key}")
+        print(f"SUCCESS: Authentication configured: {auth.api_key}")
         
         # Test API connection (optional)
         session = auth.get_session()
         response = session.get("https://api.planet.com/data/v1/", timeout=10)
-        print(f" API connection: {response.status_code}")
+        print(f"SUCCESS: API connection: {response.status_code}")
         
     except Exception as e:
-        print(f"  Authentication: {e}")
-        print("   (This is OK if you haven't set up your API key yet)")
+        print(f"WARNING: Authentication: {e}")
+        print("         (This is OK if you haven't set up your API key yet)")
     
     # 6. Test core functionality
     try:
         from planetscope_py.utils import validate_date_range
         start, end = validate_date_range("2025-01-01", "2025-12-31")
-        print(" Core utilities working")
+        print("SUCCESS: Core utilities working")
     except Exception as e:
-        print(f" Utility error: {e}")
+        print(f"ERROR: Utility error: {e}")
         return False
     
-    print("\n Health check complete!")
+    # 7. Test Planet API integration
+    try:
+        query = PlanetScopeQuery()
+        print("SUCCESS: Query system initialized")
+        
+        processor = MetadataProcessor()
+        print("SUCCESS: Metadata processor initialized")
+        
+    except Exception as e:
+        print(f"ERROR: API integration error: {e}")
+        return False
+    
+    print("\nHealth check complete!")
     return True
 
 if __name__ == "__main__":
     success = run_diagnostics()
     if not success:
-        print("\n See troubleshooting guide: https://github.com/Black-Lights/planetscope-py/wiki/Troubleshooting")
+        print("\nSee troubleshooting guide: https://github.com/Black-Lights/planetscope-py/wiki/Troubleshooting")
     sys.exit(0 if success else 1)
 ```
 
@@ -275,7 +286,7 @@ auth = PlanetAuth(api_key="PLAKxxxxxxxxxxxxxxxxxxxxx")
 ```python
 api_key = "your_key_here"
 if not api_key.startswith("PLAK"):
-    print(" Invalid API key format - should start with 'PLAK'")
+    print("ERROR: Invalid API key format - should start with 'PLAK'")
 ```
 
 ### Problem: "Invalid Planet API key"
@@ -352,54 +363,6 @@ os.environ['HTTPS_PROXY'] = 'http://proxy.company.com:8080'
 auth = PlanetAuth()
 ```
 
-### Problem: Configuration file issues
-
-**Error:**
-```
-ConfigurationError: Failed to read API key from ~/.planet.json
-```
-
-**Solutions:**
-
-1. **Check file format:**
-```bash
-cat ~/.planet.json
-# Should be valid JSON
-```
-
-2. **Validate JSON:**
-```python
-import json
-from pathlib import Path
-
-config_path = Path.home() / ".planet.json"
-print(f"Looking for config at: {config_path}")
-
-with open(config_path, 'r') as f:
-    try:
-        config = json.load(f)
-        print("✓ Valid JSON")
-        print(f"API key present: {'api_key' in config}")
-    except json.JSONDecodeError as e:
-        print(f"✗ Invalid JSON: {e}")
-```
-
-3. **Fix permissions:**
-```bash
-chmod 600 ~/.planet.json
-ls -la ~/.planet.json
-# Should show: -rw------- (owner read/write only)
-```
-
-4. **Recreate config file:**
-```bash
-cat > ~/.planet.json << EOF
-{
-    "api_key": "PLAKxxxxxxxxxxxxxxxxxxxxx"
-}
-EOF
-```
-
 ## Validation Errors
 
 ### Problem: Invalid geometry errors
@@ -413,19 +376,19 @@ ValidationError: Invalid geometry: Polygon must be closed
 
 1. **Check polygon closure:**
 ```python
-#  Bad: Not closed
+# Bad: Not closed
 coords = [[-122.5, 37.7], [-122.3, 37.7], [-122.3, 37.8], [-122.5, 37.8]]
 
-#  Good: Closed (first == last)
+# Good: Closed (first == last)
 coords = [[-122.5, 37.7], [-122.3, 37.7], [-122.3, 37.8], [-122.5, 37.8], [-122.5, 37.7]]
 ```
 
 2. **Fix coordinate bounds:**
 ```python
-#  Bad: Invalid longitude
+# Bad: Invalid longitude
 coords = [[200, 40], [-120, 40], [-120, 50], [200, 50], [200, 40]]
 
-#  Good: Valid coordinates
+# Good: Valid coordinates
 coords = [[-120, 40], [-110, 40], [-110, 50], [-120, 50], [-120, 40]]
 ```
 
@@ -440,9 +403,9 @@ geometry = {
 
 try:
     valid_geom = validate_geometry(geometry)
-    print(" Geometry valid")
+    print("SUCCESS: Geometry valid")
 except ValidationError as e:
-    print(f" Geometry error: {e.message}")
+    print(f"ERROR: Geometry error: {e.message}")
     print(f"Details: {e.details}")
 ```
 
@@ -458,14 +421,13 @@ ValidationError: ROI area too large: 15000.00 km² > 10000 km²
 1. **Reduce ROI size:**
 ```python
 # Split large ROI into smaller pieces
-from planetscope_py.utils import validate_roi_size
+from planetscope_py.utils import calculate_area_km2
 
-try:
-    area = validate_roi_size(geometry)
-    print(f"ROI area: {area:.2f} km²")
-except ValidationError as e:
-    print(f"ROI too large: {e.details}")
-    # Consider splitting into multiple smaller ROIs
+area = calculate_area_km2(geometry)
+print(f"ROI area: {area:.2f} km²")
+
+if area > 25000:  # Default limit
+    print("Consider splitting into multiple smaller ROIs")
 ```
 
 2. **Increase limit (if needed):**
@@ -473,16 +435,10 @@ except ValidationError as e:
 from planetscope_py import PlanetScopeConfig
 
 config = PlanetScopeConfig()
-config.set('max_roi_area_km2', 15000)  # Increase limit
+config.set('max_roi_area_km2', 50000)  # Increase limit
 
-from planetscope_py import PlanetAuth
-auth = PlanetAuth(config=config)
-```
-
-3. **Check coordinate system:**
-```python
-# Ensure using geographic coordinates (lat/lon), not projected
-# EPSG:4326 (WGS84) is expected
+from planetscope_py import PlanetScopeQuery
+query = PlanetScopeQuery(config=config.to_dict())
 ```
 
 ### Problem: Invalid date format
@@ -498,11 +454,11 @@ ValidationError: Invalid date format: 2025-13-01
 ```python
 from planetscope_py.utils import validate_date_range
 
-#  Good formats
+# Good formats
 start, end = validate_date_range("2025-01-01", "2025-12-31")
 start, end = validate_date_range("2025-01-01T00:00:00Z", "2025-12-31T23:59:59Z")
 
-#  Bad formats
+# Bad formats
 # "2025-13-01"  # Invalid month
 # "01-01-2025"  # Wrong order
 # "2025/01/01"  # Wrong separator
@@ -516,325 +472,272 @@ end_dt = datetime(2025, 12, 31)
 start, end = validate_date_range(start_dt, end_dt)
 ```
 
-3. **Debug date parsing:**
-```python
-from planetscope_py.utils import validate_date_range
-from planetscope_py.exceptions import ValidationError
+## Planet API Communication Issues
 
-try:
-    result = validate_date_range("your_date", "your_end_date")
-    print(f" Dates valid: {result}")
-except ValidationError as e:
-    print(f" Date error: {e.message}")
-    expected_formats = e.details.get('expected_formats', [])
-    print(f"Expected formats: {expected_formats}")
+### Problem: Rate limit errors
+
+**Error:**
 ```
-
-## Performance Issues
-
-### Problem: Slow imports
-
-**Symptoms:**
-```python
-import planetscope_py  # Takes several seconds
+RateLimitError: Rate limit exceeded for search endpoint
 ```
 
 **Solutions:**
 
-1. **Check dependency conflicts:**
-```bash
-pip check
-# Should show no conflicts
+1. **Check rate limit status:**
+```python
+from planetscope_py import PlanetScopeQuery
+
+query = PlanetScopeQuery()
+status = query.rate_limiter.get_current_rate_status()
+
+for endpoint, info in status.items():
+    print(f"{endpoint}: {info['current_rate']:.1f}/{info['limit']} req/min")
+    print(f"  Capacity used: {info['capacity_used']:.1%}")
 ```
 
-2. **Update dependencies:**
-```bash
-pip install --upgrade planetscope-py
-pip install --upgrade numpy pandas shapely
+2. **Wait for capacity:**
+```python
+# Automatic rate limiting (built-in)
+query = PlanetScopeQuery()
+results = query.search_scenes(...)  # Automatically waits if needed
+
+# Manual capacity check
+query.rate_limiter.wait_for_capacity("search", required_capacity=0.8)
 ```
 
-3. **Profile import time:**
+3. **Monitor performance:**
+```python
+metrics = query.rate_limiter.get_performance_metrics()
+print(f"Total requests: {metrics['total_requests']}")
+print(f"Average response time: {metrics['average_response_time']:.2f}s")
+```
+
+### Problem: Scene search returns no results
+
+**Error:**
+```
+No scenes found for specified criteria
+```
+
+**Solutions:**
+
+1. **Check search parameters:**
+```python
+# Too restrictive filters
+results = query.search_scenes(
+    geometry=geometry,
+    start_date="2025-01-01",
+    end_date="2025-01-02",  # Very narrow date range
+    cloud_cover_max=0.01,   # Very low cloud cover
+    sun_elevation_min=60    # Very high sun elevation
+)
+
+# More reasonable filters
+results = query.search_scenes(
+    geometry=geometry,
+    start_date="2025-01-01",
+    end_date="2025-01-31",  # Wider date range
+    cloud_cover_max=0.3,    # More lenient cloud cover
+    sun_elevation_min=30    # Lower sun elevation
+)
+```
+
+2. **Verify geometry coverage:**
+```python
+from planetscope_py.utils import calculate_area_km2
+
+area = calculate_area_km2(geometry)
+print(f"Search area: {area:.2f} km²")
+
+# Check if geometry is in expected location
+if geometry["type"] == "Point":
+    coords = geometry["coordinates"]
+    print(f"Search location: {coords[1]:.4f}°N, {coords[0]:.4f}°E")
+```
+
+3. **Debug search parameters:**
+```python
+# Get detailed search information
+results = query.search_scenes(
+    geometry=geometry,
+    start_date="2025-01-01",
+    end_date="2025-01-31"
+)
+
+print(f"Search parameters: {results.get('search_params', {})}")
+print(f"Total scenes found: {len(results.get('features', []))}")
+```
+
+### Problem: Circuit breaker errors
+
+**Error:**
+```
+APIError: Circuit breaker is OPEN - too many recent failures
+```
+
+**Solutions:**
+
+1. **Check circuit breaker status:**
+```python
+from planetscope_py.rate_limiter import RetryableSession
+
+session = RetryableSession()
+cb_state = session.circuit_breaker.state
+print(f"Circuit breaker state: {cb_state}")
+
+if cb_state != "CLOSED":
+    print("Circuit breaker is protecting system from failures")
+    print("Wait for automatic recovery or reset manually")
+```
+
+2. **Manual reset:**
+```python
+session.circuit_breaker.reset()
+print("Circuit breaker manually reset")
+```
+
+3. **Check underlying issues:**
+```python
+# Test basic connectivity
+import requests
+try:
+    response = requests.get("https://api.planet.com/data/v1/", timeout=10)
+    print(f"API reachable: {response.status_code}")
+except Exception as e:
+    print(f"API connectivity issue: {e}")
+```
+
+### Problem: Metadata processing errors
+
+**Error:**
+```
+ValidationError: Error extracting scene metadata
+```
+
+**Solutions:**
+
+1. **Check scene structure:**
+```python
+from planetscope_py import MetadataProcessor
+
+processor = MetadataProcessor()
+
+# Debug individual scene
+scene = results['features'][0]
+print(f"Scene keys: {list(scene.keys())}")
+print(f"Properties keys: {list(scene.get('properties', {}).keys())}")
+
+try:
+    metadata = processor.extract_scene_metadata(scene)
+    print("Metadata extraction successful")
+except Exception as e:
+    print(f"Metadata extraction failed: {e}")
+```
+
+2. **Handle missing fields gracefully:**
+```python
+# The system provides safe defaults for missing fields
+for scene in results['features']:
+    try:
+        metadata = processor.extract_scene_metadata(scene)
+        suitability = metadata.get('suitability', 'unknown')
+        print(f"Scene {metadata['scene_id']}: {suitability}")
+    except Exception as e:
+        print(f"Failed to process scene: {e}")
+        continue
+```
+
+## Performance Issues
+
+### Problem: Slow scene searches
+
+**Symptoms:**
+- Search queries taking >30 seconds
+- Timeouts during large area searches
+
+**Solutions:**
+
+1. **Optimize search parameters:**
+```python
+# Instead of very large polygons
+large_polygon = {
+    "type": "Polygon", 
+    "coordinates": [very_large_coordinates]
+}
+
+# Use smaller regions or points
+point_search = {
+    "type": "Point",
+    "coordinates": [center_lon, center_lat]
+}
+
+# Or split into smaller polygons
+smaller_polygons = split_large_geometry(large_polygon)
+```
+
+2. **Use batch processing:**
+```python
+# For multiple locations
+locations = [location1, location2, location3, ...]
+
+# Batch search is more efficient than individual calls
+batch_results = query.batch_search(
+    geometries=locations,
+    start_date="2025-01-01",
+    end_date="2025-01-31"
+)
+```
+
+3. **Monitor request performance:**
 ```python
 import time
-start = time.time()
-import planetscope_py
-end = time.time()
-print(f"Import time: {end - start:.2f} seconds")
+
+start_time = time.time()
+results = query.search_scenes(...)
+end_time = time.time()
+
+print(f"Search completed in {end_time - start_time:.2f} seconds")
+print(f"Found {len(results['features'])} scenes")
 ```
 
 ### Problem: High memory usage
 
 **Symptoms:**
 - Out of memory errors
-- Slow performance with large ROIs
+- Slow performance with large scene collections
 
 **Solutions:**
 
-1. **Monitor memory usage:**
+1. **Process scenes in batches:**
 ```python
-import psutil
-import os
+# Instead of processing all scenes at once
+all_scenes = results['features']  # Could be 1000+ scenes
 
-process = psutil.Process(os.getpid())
-print(f"Memory usage: {process.memory_info().rss / 1024 / 1024:.1f} MB")
+# Process in smaller batches
+batch_size = 50
+for i in range(0, len(all_scenes), batch_size):
+    batch = all_scenes[i:i+batch_size]
+    
+    assessment = processor.assess_coverage_quality(
+        scenes=batch,
+        target_geometry=geometry
+    )
+    
+    # Process results immediately
+    print(f"Batch {i//batch_size + 1}: {assessment['total_scenes']} scenes")
 ```
 
-2. **Process in chunks:**
+2. **Filter scenes early:**
 ```python
-# Instead of processing entire large ROI at once
-# Split into smaller geographic chunks
-```
+# Apply filters before metadata processing
+filtered_scenes = query.filter_scenes_by_quality(
+    scenes=results['features'],
+    min_quality=0.8,
+    max_cloud_cover=0.1
+)
 
-3. **Optimize geometry:**
-```python
-from shapely.geometry import shape
-
-# Simplify complex geometries
-geom = shape(your_geometry)
-simplified = geom.simplify(tolerance=0.001)  # Adjust tolerance as needed
-```
-
-### Problem: Slow validation
-
-**Symptoms:**
-- Geometry validation takes too long
-- Multiple validations of same data
-
-**Solutions:**
-
-1. **Cache validation results:**
-```python
-from planetscope_py.utils import validate_geometry
-
-#  Good: Validate once, reuse
-validated_geom = validate_geometry(user_geometry)
-area = validate_roi_size(validated_geom)
-bounds = calculate_geometry_bounds(validated_geom)
-
-#  Bad: Multiple validations
-area = validate_roi_size(user_geometry)  # Validates internally
-bounds = calculate_geometry_bounds(user_geometry)  # Validates again
-```
-
-2. **Skip unnecessary validations:**
-```python
-# If you're confident geometry is valid, you can skip validation
-# (Not recommended for user input)
-from shapely.geometry import shape
-geom = shape(trusted_geometry)  # Direct conversion
-```
-
-## Development Issues
-
-### Problem: Tests failing
-
-**Error:**
-```
-FAILED tests/test_auth.py::test_authentication - AssertionError
-```
-
-**Solutions:**
-
-1. **Run tests with verbose output:**
-```bash
-python -m pytest tests/ -v --tb=long
-```
-
-2. **Check test environment:**
-```bash
-# Ensure you're in the right directory
-pwd  # Should be in planetscope-py root
-
-# Check test dependencies
-pip install -r requirements-dev.txt
-```
-
-3. **Run specific test modules:**
-```bash
-# Test individual components
-python -m pytest tests/test_auth.py -v
-python -m pytest tests/test_config.py -v
-python -m pytest tests/test_utils.py -v
-python -m pytest tests/test_exceptions.py -v
-```
-
-4. **Skip network-dependent tests:**
-```bash
-python -m pytest tests/ -v -m "not network"
-```
-
-5. **Check for environment conflicts:**
-```bash
-# Clear any conflicting environment variables
-unset PL_API_KEY
-python -m pytest tests/test_auth.py::test_no_api_key -v
-```
-
-### Problem: Import errors in development
-
-**Error:**
-```
-ModuleNotFoundError: No module named 'planetscope_py'
-```
-
-**Solutions:**
-
-1. **Install in development mode:**
-```bash
-pip install -e .
-```
-
-2. **Check PYTHONPATH:**
-```bash
-export PYTHONPATH="${PYTHONPATH}:$(pwd)"
-python -c "import planetscope_py; print('OK')"
-```
-
-3. **Verify package structure:**
-```bash
-ls -la planetscope_py/
-# Should contain __init__.py and other modules
-```
-
-### Problem: Type checking errors
-
-**Error:**
-```
-mypy: error: Cannot find implementation or library stub
-```
-
-**Solutions:**
-
-1. **Install type stubs:**
-```bash
-pip install types-requests types-setuptools
-```
-
-2. **Run mypy with specific config:**
-```bash
-mypy planetscope_py/ --ignore-missing-imports
-```
-
-3. **Check mypy configuration:**
-```bash
-cat mypy.ini  # or pyproject.toml
-```
-
-## API Communication Issues
-
-### Problem: Rate limit errors
-
-**Error:**
-```
-RateLimitError: Rate limit exceeded
-```
-
-**Solutions:**
-
-1. **Check rate limit headers:**
-```python
-session = auth.get_session()
-response = session.get("https://api.planet.com/data/v1/")
-print(f"Rate limit remaining: {response.headers.get('X-RateLimit-Remaining')}")
-print(f"Rate limit reset: {response.headers.get('X-RateLimit-Reset')}")
-```
-
-2. **Implement backoff:**
-```python
-import time
-from planetscope_py.exceptions import RateLimitError
-
-try:
-    # Your API operations
-    pass
-except RateLimitError as e:
-    retry_after = e.details.get('retry_after', 60)
-    print(f"Rate limited. Waiting {retry_after} seconds...")
-    time.sleep(retry_after)
-    # Retry operation
-```
-
-3. **Reduce request frequency:**
-```python
-import time
-
-# Add delays between requests
-for item in items:
-    response = session.get(f"https://api.planet.com/data/v1/items/{item}")
-    time.sleep(0.1)  # 100ms delay
-```
-
-### Problem: Timeout errors
-
-**Error:**
-```
-requests.exceptions.ReadTimeout: HTTPSConnectionPool...
-```
-
-**Solutions:**
-
-1. **Increase timeout:**
-```python
-from planetscope_py import PlanetScopeConfig
-
-config = PlanetScopeConfig()
-config.set('timeouts', {
-    'connect': 30.0,
-    'read': 120.0
-})
-```
-
-2. **Test connection:**
-```bash
-curl -I https://api.planet.com/data/v1/
-```
-
-3. **Check network stability:**
-```python
-import requests
-import time
-
-for i in range(5):
-    try:
-        start = time.time()
-        response = requests.get("https://api.planet.com/data/v1/", timeout=10)
-        end = time.time()
-        print(f"Request {i+1}: {response.status_code} ({end-start:.2f}s)")
-    except Exception as e:
-        print(f"Request {i+1}: Failed - {e}")
-    time.sleep(1)
-```
-
-### Problem: SSL/TLS errors
-
-**Error:**
-```
-SSLError: [SSL: CERTIFICATE_VERIFY_FAILED]
-```
-
-**Solutions:**
-
-1. **Update certificates:**
-```bash
-# macOS
-/Applications/Python\ 3.x/Install\ Certificates.command
-
-# Ubuntu/Debian
-sudo apt-get update && sudo apt-get install ca-certificates
-
-# Windows
-# Use latest Python installer
-```
-
-2. **Check system time:**
-```bash
-date
-# Ensure system time is correct
-```
-
-3. **Test SSL connection:**
-```bash
-openssl s_client -connect api.planet.com:443 -servername api.planet.com
+# Process only filtered scenes
+assessment = processor.assess_coverage_quality(scenes=filtered_scenes)
 ```
 
 ## Configuration Issues
@@ -848,49 +751,47 @@ ConfigurationError: Failed to load config file
 
 **Solutions:**
 
-1. **Check file existence:**
+1. **Check file existence and format:**
 ```bash
 ls -la ~/.planet.json
+cat ~/.planet.json
+python -m json.tool ~/.planet.json  # Validate JSON
 ```
 
-2. **Validate JSON syntax:**
-```bash
-python -m json.tool ~/.planet.json
-```
-
-3. **Check file permissions:**
-```bash
-chmod 644 ~/.planet.json
-```
-
-4. **Debug configuration loading:**
+2. **Validate configuration:**
 ```python
 from planetscope_py import PlanetScopeConfig
 import json
 
 try:
     config = PlanetScopeConfig()
-    print(" Default config loaded")
-    
-    # Test custom config
-    with open('test_config.json', 'w') as f:
-        json.dump({"api_key": "test", "max_retries": 5}, f)
-    
-    custom_config = PlanetScopeConfig('test_config.json')
-    print(" Custom config loaded")
+    print("Default config loaded successfully")
+    print(f"Base URL: {config.base_url}")
+    print(f"Rate limits: {config.rate_limits}")
     
 except Exception as e:
-    print(f" Config error: {e}")
+    print(f"Config error: {e}")
+```
+
+3. **Create valid configuration:**
+```bash
+cat > ~/.planet.json << EOF
+{
+    "api_key": "PLAKxxxxxxxxxxxxxxxxxxxxx"
+}
+EOF
+
+chmod 600 ~/.planet.json
 ```
 
 ### Problem: Environment variables not recognized
 
 **Solutions:**
 
-1. **Check variable names:**
+1. **Check variable names and values:**
 ```bash
-env | grep PLANETSCOPE
 env | grep PL_API_KEY
+env | grep PLANETSCOPE
 ```
 
 2. **Test in Python:**
@@ -902,7 +803,7 @@ print(f"PLANETSCOPE_LOG_LEVEL: {os.environ.get('PLANETSCOPE_LOG_LEVEL', 'NOT SET
 
 3. **Set variables correctly:**
 ```bash
-# Linux/macOS - add to ~/.bashrc or ~/.zshrc
+# Linux/macOS - add to ~/.bashrc or ~/.zshrc for persistence
 export PL_API_KEY="your_key_here"
 export PLANETSCOPE_LOG_LEVEL="DEBUG"
 
@@ -911,146 +812,29 @@ setx PL_API_KEY "your_key_here"
 setx PLANETSCOPE_LOG_LEVEL "DEBUG"
 ```
 
-## Debugging Strategies
+## Development Issues
 
-### Enable Debug Logging
+### Problem: Tests failing
 
-```python
-import logging
-
-# Enable debug logging
-logging.basicConfig(
-    level=logging.DEBUG,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-
-# Now run your planetscope-py operations
-from planetscope_py import PlanetAuth
-auth = PlanetAuth()  # Will show detailed logging
+**Error:**
+```
+FAILED tests/test_query.py::test_search_scenes - AssertionError
 ```
 
-### Verbose Error Information
+**Solutions:**
 
-```python
-from planetscope_py.exceptions import PlanetScopeError
-
-try:
-    # Your operation here
-    pass
-except PlanetScopeError as e:
-    print(f"Error: {e.message}")
-    print(f"Details: {e.details}")
-    
-    # Print full error context
-    import traceback
-    traceback.print_exc()
+1. **Run tests with verbose output:**
+```bash
+python -m pytest tests/ -v --tb=long
 ```
 
-### Network Debugging
+2. **Check test environment:**
+```bash
+# Ensure you're in the correct directory
+pwd  # Should be in planetscope-py root
 
-```python
-import requests
-from requests.adapters import HTTPAdapter
-from requests.packages.urllib3.util.retry import Retry
-import logging
-
-# Enable requests debugging
-logging.getLogger("requests.packages.urllib3").setLevel(logging.DEBUG)
-logging.getLogger("requests.packages.urllib3.connectionpool").setLevel(logging.DEBUG)
-
-# Create session with verbose logging
-session = requests.Session()
-
-# Test connection
-response = session.get("https://api.planet.com/data/v1/")
-print(f"Status: {response.status_code}")
-print(f"Headers: {dict(response.headers)}")
+# Install test dependencies
+pip install -r requirements-dev.txt
 ```
 
-### Component Testing
-
-```python
-def test_component(component_name, test_func):
-    """Test individual components"""
-    try:
-        result = test_func()
-        print(f" {component_name}: OK - {result}")
-        return True
-    except Exception as e:
-        print(f" {component_name}: FAILED - {e}")
-        return False
-
-# Test each component
-results = []
-results.append(test_component("Import", lambda: __import__('planetscope_py')))
-results.append(test_component("Config", lambda: PlanetScopeConfig().base_url))
-results.append(test_component("Utils", lambda: validate_date_range("2025-01-01", "2025-12-31")))
-
-print(f"\nPassed: {sum(results)}/{len(results)}")
-```
-
-## Getting Help
-
-### Check Documentation
-1. **GitHub Wiki**: [Complete documentation](https://github.com/Black-Lights/planetscope-py/wiki)
-2. **API Reference**: [Function documentation](API-Reference)
-3. **Examples**: [Tutorials & Examples](Tutorials-&-Examples)
-
-### Report Issues
-1. **GitHub Issues**: [Report bugs](https://github.com/Black-Lights/planetscope-py/issues)
-2. **Discussions**: [Ask questions](https://github.com/Black-Lights/planetscope-py/discussions)
-
-### Provide Information
-When reporting issues, include:
-
-```python
-import sys
-import planetscope_py as psp
-
-print("=== System Information ===")
-print(f"Python: {sys.version}")
-print(f"Platform: {sys.platform}")
-print(f"planetscope-py: {psp.__version__}")
-
-print("\n=== Dependencies ===")
-try:
-    import requests; print(f"requests: {requests.__version__}")
-    import shapely; print(f"shapely: {shapely.__version__}")
-    import pyproj; print(f"pyproj: {pyproj.__version__}")
-    import numpy; print(f"numpy: {numpy.__version__}")
-    import pandas; print(f"pandas: {pandas.__version__}")
-except ImportError as e:
-    print(f"Missing: {e}")
-
-print("\n=== Configuration ===")
-try:
-    config = psp.PlanetScopeConfig()
-    print(f"Base URL: {config.base_url}")
-    print(f"Rate limits: {config.rate_limits}")
-except Exception as e:
-    print(f"Config error: {e}")
-
-print("\n=== Error Details ===")
-# Include full error traceback and steps to reproduce
-```
-
-### Community Support
-- **Stack Overflow**: Tag with `planetscope-py`
-- **Reddit**: r/gis, r/remotesensing
-- **Discord**: GIS and Remote Sensing communities
-
----
-
-## Common Solutions Summary
-
-| Problem | Quick Fix | Reference |
-|---------|-----------|-----------|
-| Import Error | `pip install -e .` | [Installation Issues](#installation-issues) |
-| No API Key | `export PL_API_KEY="your_key"` | [Authentication Issues](#authentication-issues) |
-| Invalid Geometry | Check polygon closure | [Validation Errors](#validation-errors) |
-| Rate Limits | Add delays between requests | [API Communication Issues](#api-communication-issues) |
-| SSL Errors | Update certificates | [API Communication Issues](#api-communication-issues) |
-| Config Error | Validate JSON syntax | [Configuration Issues](#configuration-issues) |
-| Test Failures | `pip install -r requirements-dev.txt` | [Development Issues](#development-issues) |
-
-Remember: Most issues can be resolved by ensuring proper installation, valid API credentials, and correct input formats. When in doubt, run the diagnostic script at the top of this guide!
+3. **Run specific test
