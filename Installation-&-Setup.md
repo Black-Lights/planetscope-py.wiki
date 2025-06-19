@@ -139,7 +139,7 @@ You'll need a Planet API key to use the library. Get yours from [[Planet Account
 
 ### 2. Authentication Configuration
 
-See the [[Authentication Guide](https://claude.ai/chat/Authentication-Guide)](Authentication-Guide) for detailed setup instructions.
+See the [[Authentication Guide](Authentication-Guide)] for detailed setup instructions.
 
 ## Development Environment Setup
 
