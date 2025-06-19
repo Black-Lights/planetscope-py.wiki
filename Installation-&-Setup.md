@@ -50,19 +50,20 @@ pip install -r requirements-dev.txt
 ### Method 3: Conda Installation
 
 ```bash
-# Create conda environment
+# 1. Create and activate conda environment
 conda create -n planetscope python=3.11
 conda activate planetscope
 
-# Install dependencies
+# 2. Install core dependencies from conda (faster, more optimized binaries)
 conda install -c conda-forge requests shapely pyproj numpy pandas
 
-# Dont use this for now  (Not Release yet on pip)
-pip install planetscope-py
-# Use this instead to install in development mode
+# 3. (Optional) Install pip if not present
+conda install pip
+
+# 4. Clone your repo and install in editable mode with dev extras
 git clone https://github.com/Black-Lights/planetscope-py.git
 cd planetscope-py
-pip install -e .[dev]
+pip install -e '.[dev]'
 ```
 
 ## Dependency Overview
