@@ -160,13 +160,13 @@ try:
     response = session.get("https://api.planet.com/data/v1/")
     
     if response.status_code == 200:
-        print("✅ API key is valid!")
+        print("API key is valid!")
         print(f"Response: {response.json()}")
     else:
-        print(f"❌ API validation failed: {response.status_code}")
+        print(f"API validation failed: {response.status_code}")
         
 except Exception as e:
-    print(f"❌ Authentication error: {e}")
+    print(f"Authentication error: {e}")
 ```
 
 ## Advanced Authentication Features
@@ -222,10 +222,10 @@ new_session = auth.refresh_session()
 
 ### 1. API Key Protection
 ```bash
-# ✅ DO: Use environment variables
+# DO: Use environment variables
 export PL_API_KEY="PLAKxxxxx"
 
-# ❌ DON'T: Hardcode in scripts
+# DON'T: Hardcode in scripts
 api_key = "PLAKxxxxx"  # Never do this!
 ```
 
@@ -290,9 +290,9 @@ except AuthenticationError as e:
 # Check API key format
 api_key = "your_key_here"
 if not api_key.startswith("PLAK"):
-    print("❌ API key should start with 'PLAK'")
+    print("API key should start with 'PLAK'")
 else:
-    print("✅ API key format looks correct")
+    print("API key format looks correct")
 ```
 
 **Solutions:**
@@ -397,29 +397,29 @@ def test_authentication():
     try:
         from planetscope_py import PlanetAuth
         
-        print("🔑 Testing planetscope-py authentication...")
+        print("Testing planetscope-py authentication...")
         
         # Initialize authentication
         auth = PlanetAuth()
-        print(f"✅ Authentication initialized")
-        print(f"   Authenticated: {auth.is_authenticated}")
-        print(f"   API Key: {auth.api_key}")
+        print(f"Authentication initialized")
+        print(f"  Authenticated: {auth.is_authenticated}")
+        print(f"  API Key: {auth.api_key}")
         
         # Test API connection
         session = auth.get_session()
         response = session.get("https://api.planet.com/data/v1/")
         
         if response.status_code == 200:
-            print(f"✅ API connection successful")
-            print(f"   Status: {response.status_code}")
-            print(f"   Rate limit: {response.headers.get('X-RateLimit-Remaining', 'Unknown')}")
+            print(f"API connection successful")
+            print(f"  Status: {response.status_code}")
+            print(f"  Rate limit: {response.headers.get('X-RateLimit-Remaining', 'Unknown')}")
             return True
         else:
-            print(f"❌ API connection failed: {response.status_code}")
+            print(f"API connection failed: {response.status_code}")
             return False
             
     except Exception as e:
-        print(f"❌ Authentication failed: {e}")
+        print(f"Authentication failed: {e}")
         return False
 
 if __name__ == "__main__":
