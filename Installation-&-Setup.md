@@ -130,7 +130,7 @@ python -m pytest tests/ -v
 # Run with coverage report
 python -m pytest tests/ --cov=planetscope_py --cov-report=html
 
-# Expected output: 147/147 tests passing
+# Expected output: 249/249 tests passing
 ```
 
 ### 3. Verify Dependencies
