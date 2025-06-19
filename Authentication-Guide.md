@@ -62,17 +62,45 @@ print(f"Masked API key: {auth.api_key}")
 ```
 
 ## Method 2: Configuration File
-
 Perfect for persistent local development environments.
 
 ### Create Configuration File
-
 Create `~/.planet.json` in your home directory:
 
+**Windows:**
+```
+C:\Users\YourUsername\.planet.json
+```
+
+**Linux:**
+```
+/home/yourusername/.planet.json
+```
+
+**macOS:**
+```
+/Users/yourusername/.planet.json
+```
+
+### File Content
 ```json
 {
     "api_key": "your_planet_api_key_here"
 }
+```
+
+### Quick Creation Commands
+
+**Windows (PowerShell):**
+```powershell
+New-Item -Path "$env:USERPROFILE\.planet.json" -ItemType File -Force
+notepad "$env:USERPROFILE\.planet.json"
+```
+
+**Linux/macOS:**
+```bash
+touch ~/.planet.json
+nano ~/.planet.json
 ```
 
 ### Advanced Configuration
