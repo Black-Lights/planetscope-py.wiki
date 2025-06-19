@@ -50,26 +50,31 @@ pip install -r requirements-dev.txt
 ### Method 3: Conda Installation
 
 ```bash
-# 1. Create and activate the conda env
-conda create -n planetscope python=3.11
+# 1. Create and activate the conda environment
+conda create -n planetscope python=3.11 -y
 conda activate planetscope
 
-# 2. Install core packages via conda
-conda install -c conda-forge requests shapely pyproj numpy pandas pip
+# 2. Install core packages via conda-forge
+conda install -c conda-forge requests shapely pyproj numpy pandas pip -y
 
-# 3. Clone and install the dev environment with pip
+# 3. Clone and install the dev environment with pip (in editable mode)
 git clone https://github.com/Black-Lights/planetscope-py.git
 cd planetscope-py
 pip install -e .[dev]
 
-# 4. To use Jupyter
-conda install jupyter
+# 4. Install Jupyter (from conda-forge for better compatibility)
+conda install -c conda-forge jupyter -y
 
-# 5. Install ipykernel to use your environment in Jupyter
+# 5. Install ipykernel so this env appears as a kernel in Jupyter
 python -m ipykernel install --user --name=planetscope --display-name "Python (planetscope)"
 
-# 6. This will remove the kernel named "planetscope" from Jupyter without affecting your Conda environment itself.
-jupyter kernelspec uninstall planetscope
+# 6. Run Jupyter Lab
+jupyter lab
+
+# 7. (Optional) To remove the Jupyter kernel only
+# WARNING: This only removes the Jupyter kernel, not the conda env
+# Run this only if you want to undo step 5
+# jupyter kernelspec uninstall planetscope
 
 ```
 
