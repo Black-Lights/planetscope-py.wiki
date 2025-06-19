@@ -57,8 +57,12 @@ conda activate planetscope
 # Install dependencies
 conda install -c conda-forge requests shapely pyproj numpy pandas
 
-# Install planetscope-py
+# Dont use this for now  (Not Release yet on pip)
 pip install planetscope-py
+# Use this instead to install in development mode
+git clone https://github.com/Black-Lights/planetscope-py.git
+cd planetscope-py
+pip install -e .[dev]
 ```
 
 ## Dependency Overview
