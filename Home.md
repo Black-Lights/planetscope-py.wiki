@@ -3,7 +3,7 @@
 > **Professional Python library for PlanetScope satellite imagery analysis**
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Complete](https://img.shields.io/badge/Status-Production%20Ready-green.svg)](#current-status)
+[![Phase Complete](https://img.shields.io/badge/Planet%20API-Complete-green.svg)](#current-status)
 [![Test Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](#testing)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
