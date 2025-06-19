@@ -62,6 +62,15 @@ git clone https://github.com/Black-Lights/planetscope-py.git
 cd planetscope-py
 pip install -e .[dev]
 
+# 4. To use Jupyter
+conda install jupyter
+
+# 5. Install ipykernel to use your environment in Jupyter
+python -m ipykernel install --user --name=planetscope --display-name "Python (planetscope)"
+
+# 6. This will remove the kernel named "planetscope" from Jupyter without affecting your Conda environment itself.
+jupyter kernelspec uninstall planetscope
+
 ```
 
 ## Dependency Overview
