@@ -412,7 +412,7 @@ def test_authentication():
         if response.status_code == 200:
             print(f"API connection successful")
             print(f"  Status: {response.status_code}")
-            print(f"  Rate limit: {response.headers.get('X-RateLimit-Remaining', 'Unknown')}")
+            print(f"  Content-Type: {response.headers.get('Content-Type', 'Unknown')}")
             return True
         else:
             print(f"API connection failed: {response.status_code}")
@@ -424,7 +424,7 @@ def test_authentication():
 
 if __name__ == "__main__":
     success = test_authentication()
-    exit(0 if success else 1)
+    print(f"Test result: {'SUCCESS' if success else 'FAILED'}")
 ```
 
 ## Next Steps
