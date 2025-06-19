@@ -60,7 +60,7 @@ conda install -c conda-forge requests shapely pyproj numpy pandas pip
 # 3. Clone and install the dev environment with pip
 git clone https://github.com/Black-Lights/planetscope-py.git
 cd planetscope-py
-pip install -e '.[dev]'
+pip install -e .[dev]
 
 ```
 
