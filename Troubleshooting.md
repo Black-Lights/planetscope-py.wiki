@@ -2,6 +2,19 @@
 
 Common issues and solutions for planetscope-py users. This guide covers installation problems, authentication issues, validation errors, API communication problems, and general troubleshooting strategies.
 
+## Quick Navigation
+
+| Issue Category | Common Problems | Quick Solutions |
+|---------------|-----------------|-----------------|
+| [Installation Issues](#installation-issues) | ImportError, dependency conflicts, permission errors | `pip install -e .`, virtual environments |
+| [Authentication Issues](#authentication-issues) | No API key, invalid key, network errors | Set `PL_API_KEY`, check ~/.planet.json |
+| [Validation Errors](#validation-errors) | Invalid geometry, ROI too large, date format | Fix polygon closure, reduce area, correct dates |
+| [Planet API Communication](#planet-api-communication-issues) | Rate limits, no results, circuit breaker | Automatic rate limiting, adjust search criteria |
+| [Performance Issues](#performance-issues) | Slow searches, high memory usage | Batch processing, filter scenes early |
+| [Configuration Issues](#configuration-issues) | Config not loading, environment variables | Validate JSON, check variable names |
+| [Development Issues](#development-issues) | Test failures, import errors, type checking | Install dev requirements, development mode |
+| [Advanced Troubleshooting](#advanced-troubleshooting) | Debug logging, profiling, system requirements | Enable debug mode, performance monitoring |
+
 ## Quick Diagnostics
 
 ### Run the Health Check
@@ -837,4 +850,48 @@ pwd  # Should be in planetscope-py root
 pip install -r requirements-dev.txt
 ```
 
-3. **Run specific test
+3. **Run specific test modules:**
+```bash
+# Test individual components
+python -m pytest tests/test_auth.py -v
+python -m pytest tests/test_config.py -v
+python -m pytest tests/test_query.py -v
+python -m pytest tests/test_metadata.py -v
+python -m pytest tests/test_rate_limiter.py -v
+```
+
+4. **Skip network-dependent tests:**
+```bash
+python -m pytest tests/ -v -m "not network"
+```
+
+5. **Check for environment conflicts:**
+```bash
+# Clear any conflicting environment variables
+unset PL_API_KEY
+python -m pytest tests/test_auth.py::test_no_api_key -v
+```
+
+6. **Run tests with specific markers:**
+```bash
+# Run only fast tests
+python -m pytest tests/ -v -m "not slow"
+
+# Run only unit tests (no integration tests)
+python -m pytest tests/ -v -m "unit"
+
+# Run with coverage report
+python -m pytest tests/ -v --cov=planetscope_py --cov-report=html
+```
+
+7. **Debug test failures:**
+```bash
+# Run single failing test with maximum verbosity
+python -m pytest tests/test_query.py::test_search_scenes -vvv --tb=long
+
+# Drop into debugger on failure
+python -m pytest tests/test_query.py::test_search_scenes --pdb
+
+# Show local variables in traceback
+python -m pytest tests/ -v --tb=long --showlocals
+```
