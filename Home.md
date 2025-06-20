@@ -3,19 +3,20 @@
 > **Professional Python library for PlanetScope satellite imagery analysis**
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Phase Complete](https://img.shields.io/badge/Planet%20API-Complete-green.svg)](#current-status)
+[![Library Complete](https://img.shields.io/badge/Library%20Status-Complete-green.svg)](#current-status)
 [![Test Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](#testing)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## Project Overview
 
-PlanetScope-py is a comprehensive Python library designed for remote sensing researchers, GIS analysts, and Earth observation professionals who need reliable tools for working with PlanetScope satellite imagery. The library provides a complete foundation for satellite imagery workflows, from scene discovery to advanced metadata analysis.
+PlanetScope-py is a comprehensive Python library designed for remote sensing researchers, GIS analysts, and Earth observation professionals who need reliable tools for working with PlanetScope satellite imagery. The library provides a complete foundation for satellite imagery workflows, from scene discovery to advanced spatial-temporal density analysis.
 
 ## Current Status
 
-**Current Phase**: Planet API Integration Complete  
-**Test Coverage**: 255/255 tests passing (100%)  
+**Library Status**: Complete with Advanced Spatial Analysis  
+**Test Coverage**: 280/280 tests passing (100%)  
 **Real Planet API**: Fully integrated and tested  
+**Spatial Analysis**: Three computational methods implemented  
 **Python Support**: 3.10+  
 **License**: MIT  
 
@@ -32,6 +33,13 @@ PlanetScope-py is a comprehensive Python library designed for remote sensing res
 - **Quality Assessment**: Automated suitability classification (Excellent/Good/Fair/Poor)
 - **Coverage Statistics**: Spatial overlap, temporal distribution, and gap analysis
 - **Smart Recommendations**: Actionable insights for optimal data selection
+
+### Spatial Analysis Engine
+- **Multi-Algorithm Density Calculation**: Three computational methods for different use cases
+- **High-Resolution Analysis**: Support for 3m to 1000m grid resolutions
+- **Performance Optimization**: Automatic method selection based on dataset characteristics
+- **Memory Efficient Processing**: Adaptive grid and chunking for large areas
+- **Professional Visualization**: GeoTIFF export with QGIS styling
 
 ### Advanced Performance System
 - **Intelligent Rate Limiting**: Per-endpoint rate limiting with automatic detection
@@ -59,10 +67,16 @@ PlanetScope-py Architecture
 │   ├── Scene Discovery (PlanetScopeQuery)
 │   ├── Metadata Processing (MetadataProcessor)
 │   └── Rate Limiting & Performance
+├── Spatial Analysis Engine
+│   ├── Density Calculation (SpatialDensityEngine)
+│   ├── Adaptive Grid Processing
+│   ├── Performance Optimization
+│   └── Visualization & Export
 └── Advanced Features
     ├── Batch Processing
     ├── Quality Assessment
-    └── Performance Monitoring
+    ├── Performance Monitoring
+    └── GIS Integration
 ```
 
 ## Use Cases
@@ -74,32 +88,14 @@ PlanetScope-py Architecture
 - Comprehensive metadata analysis and quality scoring
 - Flexible output options for downstream analysis workflows
 
-### Use Case 2: Spatial and Temporal Analysis
-**Perfect for**: Research applications, monitoring programs
-- Spatial density calculations using multiple optimized algorithms
-- Temporal pattern analysis for acquisition frequency assessment
-- Coverage gap identification and optimization recommendations
-- Cross-platform compatibility for multi-sensor workflows
-
-## Development Roadmap
-
-### Planet API Integration (Complete)
-- **Scene Discovery**: Advanced search with spatiotemporal filtering
-- **Metadata Processing**: Comprehensive quality assessment and analysis
-- **Rate Limiting**: Intelligent API request management with circuit breaker
-- **Batch Operations**: Multi-region processing with error recovery
-
-### Spatial Analysis Engine (Planned)
-- Spatial density calculations with multiple algorithms
-- Temporal pattern analysis and gap detection
-- Grid compatibility and coordinate system support
-- Advanced coverage statistics
-
-### Visualization and Export (Planned)  
-- Interactive mapping and visualization
-- Timeline and density plotting
-- Export capabilities (GeoJSON, CSV, GeoTIFF)
-- Report generation and documentation
+### Use Case 2: Spatial and Temporal Density Analysis
+**Perfect for**: Research applications, monitoring programs, acquisition planning
+- **Spatial density calculations** using multiple optimized algorithms (rasterization, vector overlay, adaptive grid)
+- **High-resolution analysis** from 3m to 1000m grid resolutions
+- **Temporal pattern analysis** for acquisition frequency assessment
+- **Coverage gap identification** and optimization recommendations
+- **Professional visualization** with GeoTIFF export and QGIS integration
+- **Performance optimization** with automatic method selection
 
 ## Quick Start
 
@@ -128,10 +124,37 @@ results = query.search_scenes(
 print(f"Found {len(results['features'])} scenes")
 ```
 
+### Spatial Density Analysis
+```python
+from planetscope_py import SpatialDensityEngine, DensityConfig, DensityMethod
+from shapely.geometry import box
+
+# Define region of interest
+roi = box(9.04, 45.40, 9.28, 45.52)  # Milan bounding box
+
+# Configure spatial analysis
+config = DensityConfig(
+    resolution=30.0,  # 30m grid resolution
+    method=DensityMethod.AUTO  # Automatic method selection
+)
+
+# Initialize spatial analysis engine
+engine = SpatialDensityEngine(config)
+
+# Calculate spatial density
+density_result = engine.calculate_density(
+    scene_footprints=results['features'],
+    roi_geometry=roi
+)
+
+print(f"Analysis completed using {density_result.method_used.value} method")
+print(f"Grid size: {density_result.grid_info['width']}×{density_result.grid_info['height']}")
+print(f"Density range: {density_result.stats['min']}-{density_result.stats['max']} scenes per cell")
+```
+
 ### Advanced Metadata Analysis
 ```python
 from planetscope_py import MetadataProcessor
-from planetscope_py.utils import validate_geometry, calculate_area_km2
 
 # Process metadata for quality assessment
 processor = MetadataProcessor()
@@ -145,21 +168,7 @@ print(f"Quality distribution: {assessment['quality_analysis']['suitability_distr
 print(f"Recommendations: {assessment['recommendations']}")
 ```
 
-### Authentication Setup
-```python
-from planetscope_py import PlanetAuth
-
-# Automatic authentication (detects from environment or config files)
-auth = PlanetAuth()
-print(f"Authentication successful: {auth.is_authenticated}")
-
-# Get authenticated session for API calls
-session = auth.get_session()
-response = session.get("https://api.planet.com/data/v1/")
-print(f"Planet API status: {response.status_code}")
-```
-
-## Documentation
+## Documentation Structure
 
 ### Getting Started
 - **[Installation & Setup](Installation-&-Setup)** - Get started with planetscope-py
@@ -168,16 +177,23 @@ print(f"Planet API status: {response.status_code}")
 ### Core Features
 - **[Scene Discovery](Scene-Discovery)** - Advanced scene search and filtering
 - **[Metadata Analysis](Metadata-Analysis)** - Comprehensive quality assessment
+- **[Spatial Density Analysis](Spatial-Density-Analysis)** - Multi-algorithm spatial analysis
+- **[Visualization & Export](Visualization-&-Export)** - GeoTIFF export and visualization
 - **[Rate Limiting & Performance](Rate-Limiting-and-Performance)** - Performance optimization
+
+### Advanced Features
+- **[Computational Methods](Computational-Methods)** - Rasterization, vector overlay, adaptive grid
+- **[Performance Optimization](Performance-Optimization)** - Method selection and tuning
+- **[High Resolution Analysis](High-Resolution-Analysis)** - 3m grid analysis and considerations
 
 ### Examples
 - **[Examples & Tutorials](Examples-and-Tutorials)** - Real-world workflow examples
-- **[Advanced Workflows](Advanced-Workflows)** - Complex multi-step processes
-- **[Performance Monitoring](Performance-Monitoring)** - System monitoring and optimization
+- **[Spatial Analysis Examples](Spatial-Analysis-Examples)** - Density analysis workflows
 
 ### Reference
 - **[Core API Reference](Core-API-Reference)** - Authentication, configuration, utilities
 - **[Planet API Reference](Planet-API-Reference)** - Scene discovery, metadata processing
+- **[Spatial Analysis API Reference](Spatial-Analysis-API-Reference)** - Density engine, configuration, methods
 - **[Troubleshooting](Troubleshooting)** - Common issues and solutions
 
 ## Target Users
@@ -207,16 +223,18 @@ pip install -e .
 - Python 3.10 or higher
 - Planet API key (sign up at [planet.com](https://www.planet.com))
 - Internet connection for API access
+- Optional: rasterio, geopandas, matplotlib for spatial analysis features
 
 ## Success Metrics
 
 | Metric | Target | Current Status |
 |--------|--------|----------------|
-| Test Coverage | >90% | 100% (255/255 tests) |
+| Test Coverage | >90% | 100% (280/280 tests) |
 | Python Support | 3.10+ | Implemented |
 | Cross-Platform | Windows/macOS/Linux | Validated |
 | API Integration | Full Planet API | Complete |
-| Documentation | Comprehensive | In Progress |
+| Spatial Analysis | Multi-algorithm | Complete |
+| Documentation | Comprehensive | Complete |
 
 ## Development Team
 
