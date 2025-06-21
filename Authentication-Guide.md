@@ -435,4 +435,3 @@ Once authentication is configured:
 2. **Try Examples**: Check out [Tutorials & Examples](Examples‐and‐Tutorials)
 3. **Core API Reference**: Browse the [Core API Reference](Core‐API‐Reference)
 4. **Planet API Reference**: Browse the [Planet API Reference](Planet‐API‐Reference)
-5. **Configuration**: Learn about [Advanced Configuration](Advanced-Configuration)
