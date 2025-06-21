@@ -269,10 +269,10 @@ os.environ['PLANETSCOPE_MAX_ROI_AREA'] = '50000'  # 50,000 km²
 
 ## Next Steps
 
-1. **Configure Authentication**: Follow the [[Authentication Guide](https://claude.ai/chat/Authentication-Guide)](Authentication-Guide)
-2. **Explore Phase 1 Features**: See [[Phase 1: Foundation](https://claude.ai/chat/f2d0a1d7-f9da-44f6-be74-bdaf705b9d30)](Phase-1:-Foundation)
-3. **Try Examples**: Check out [[Tutorials & Examples](https://claude.ai/chat/Tutorials-&-Examples)](Tutorials-&-Examples)
-4. **[API Reference](https://claude.ai/chat/API-Reference)**: Browse the [API Reference](API-Reference)
+1. **Configure Authentication**: Follow the [Authentication Guide](Authentication-Guide)
+2. **Explore Phase 1 Features**: See [Phase 1: Foundation](Phase-1:-Foundation)
+3. **Try Examples**: Check out [Tutorials & Examples](Tutorials-&-Examples)
+4. **API Reference**: Browse the [API Reference](API-Reference)
 
 ## Support
 
