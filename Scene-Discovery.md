@@ -63,7 +63,6 @@ results = query.search_scenes(
     cloud_cover_max=0.15,      # 15% max cloud cover
     sun_elevation_min=30,      # Minimum sun elevation angle
     item_types=["PSScene"],
-    asset_types=["analytic"]   # Specific asset types
 )
 ```
 
