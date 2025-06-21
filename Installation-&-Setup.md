@@ -271,7 +271,7 @@ os.environ['PLANETSCOPE_MAX_ROI_AREA'] = '50000'  # 50,000 km²
 
 1. **Configure Authentication**: Follow the [Authentication Guide](Authentication-Guide)
 2. **Explore Phase 1 Features**: See [Phase 1 Foundation](Phase-1-Foundation)
-3. **Try Examples**: Check out [Tutorials & Examples](Tutorials-&-Examples)
+3. **Try Examples**: Check out [Tutorials & Examples](Examples‐and‐Tutorials)
 4. **API Reference**: Browse the [API Reference](API-Reference)
 
 ## Support
