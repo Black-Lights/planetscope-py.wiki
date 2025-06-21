@@ -9,14 +9,17 @@
 
 ## Project Overview
 
-PlanetScope-py is a comprehensive Python library designed for remote sensing researchers, GIS analysts, and Earth observation professionals who need reliable tools for working with PlanetScope satellite imagery. The library provides a complete foundation for satellite imagery workflows, from scene discovery to advanced spatial-temporal density analysis.
+PlanetScope-py is a comprehensive Python library designed for remote sensing researchers, GIS analysts, and Earth observation professionals who need reliable tools for working with PlanetScope satellite imagery. The library provides a complete foundation for satellite imagery workflows, from scene discovery to advanced spatial-temporal density analysis, asset management, and professional data export.
 
 ## Current Status
 
-**Library Status**: Complete with Advanced Spatial Analysis  
-**Test Coverage**: 280/280 tests passing (100%)  
+**Library Status**: Complete with Advanced Features  
+**Test Coverage**: 349/349 tests passing (100%)  
 **Real Planet API**: Fully integrated and tested  
 **Spatial Analysis**: Three computational methods implemented  
+**Temporal Analysis**: 3D data cubes with seasonal pattern detection  
+**Asset Management**: Quota monitoring and download management  
+**Data Export**: Professional GeoPackage creation with imagery support  
 **Python Support**: 3.10+  
 **License**: MIT  
 
@@ -41,11 +44,26 @@ PlanetScope-py is a comprehensive Python library designed for remote sensing res
 - **Memory Efficient Processing**: Adaptive grid and chunking for large areas
 - **Professional Visualization**: GeoTIFF export with QGIS styling
 
-### Advanced Performance System
-- **Intelligent Rate Limiting**: Per-endpoint rate limiting with automatic detection
-- **Circuit Breaker Pattern**: Prevents cascading failures during API issues
-- **Retry Logic**: Exponential backoff with jitter for maximum reliability
-- **Performance Monitoring**: Real-time metrics and system health monitoring
+### Temporal Analysis Engine
+- **3D Spatiotemporal Data Cubes**: Multi-dimensional analysis with (lat, lon, time) dimensions using xarray
+- **Seasonal Pattern Detection**: Automated identification of acquisition patterns and seasonal trends
+- **Temporal Gap Analysis**: Detection and analysis of coverage gaps with severity assessment
+- **Time Series Analytics**: Comprehensive temporal statistics and trend analysis
+- **Cross-Platform Grid Compatibility**: Standardized temporal data structures for multi-sensor workflows
+
+### Asset Management System
+- **Intelligent Quota Monitoring**: Real-time tracking of Planet subscription usage across multiple APIs
+- **Asset Activation & Download**: Automated asset processing with progress tracking
+- **Download Management**: Parallel downloads with retry logic and error recovery
+- **User Confirmation System**: Interactive prompts for download decisions with impact calculation
+- **ROI Clipping Support**: Automatic scene clipping to regions of interest during download
+
+### Professional Data Export
+- **GeoPackage Creation**: Comprehensive GeoPackage files with scene polygons and metadata
+- **Multi-Layer Support**: Vector polygons and raster imagery in standardized format
+- **GIS Software Integration**: Direct compatibility with QGIS, ArcGIS, and other professional tools
+- **Flexible Schemas**: Support for minimal, standard, and comprehensive attribute schemas
+- **QGIS Styling**: Automatic generation of .qml style files for immediate visualization
 
 ### Robust Infrastructure
 - **Authentication System**: Hierarchical API key detection with secure credential management
@@ -72,10 +90,20 @@ PlanetScope-py Architecture
 │   ├── Adaptive Grid Processing
 │   ├── Performance Optimization
 │   └── Visualization & Export
-└── Advanced Features
-    ├── Batch Processing
-    ├── Quality Assessment
-    ├── Performance Monitoring
+├── Temporal Analysis Engine
+│   ├── 3D Data Cubes (TemporalAnalyzer)
+│   ├── Seasonal Pattern Detection
+│   ├── Gap Analysis & Optimization
+│   └── Time Series Analytics
+├── Asset Management System
+│   ├── Quota Monitoring (AssetManager)
+│   ├── Download Management
+│   ├── Progress Tracking
+│   └── User Interaction
+└── Data Export System
+    ├── GeoPackage Creation (GeoPackageManager)
+    ├── Multi-format Support
+    ├── Professional Schemas
     └── GIS Integration
 ```
 
@@ -96,6 +124,22 @@ PlanetScope-py Architecture
 - **Coverage gap identification** and optimization recommendations
 - **Professional visualization** with GeoTIFF export and QGIS integration
 - **Performance optimization** with automatic method selection
+
+### Use Case 3: Asset Management & Download
+**Perfect for**: Operational workflows, data acquisition management
+- **Intelligent quota monitoring** with real-time usage tracking
+- **Asset activation and download** with progress monitoring
+- **ROI-based clipping** for efficient data management
+- **User confirmation workflows** with impact assessment
+- **Parallel download management** with retry logic
+
+### Use Case 4: Professional Data Export
+**Perfect for**: GIS workflows, project documentation, data sharing
+- **Comprehensive GeoPackage creation** with scene polygons and imagery
+- **Multi-layer support** with standardized schemas
+- **Professional metadata** with quality scores and analysis metrics
+- **GIS software integration** with automatic styling
+- **Cross-platform compatibility** for diverse workflows
 
 ## Quick Start
 
@@ -124,92 +168,78 @@ results = query.search_scenes(
 print(f"Found {len(results['features'])} scenes")
 ```
 
-### Spatial Density Analysis
+### Complete Analysis Workflow
 ```python
-from planetscope_py import SpatialDensityEngine, DensityConfig, DensityMethod
+from planetscope_py import (
+    PlanetScopeQuery, SpatialDensityEngine, TemporalAnalyzer,
+    AssetManager, GeoPackageManager
+)
 from shapely.geometry import box
 
-# Define region of interest
-roi = box(9.04, 45.40, 9.28, 45.52)  # Milan bounding box
+async def complete_analysis_workflow():
+    # 1. Scene discovery
+    query = PlanetScopeQuery()
+    roi = box(9.04, 45.40, 9.28, 45.52)  # Milan bounding box
+    
+    results = query.search_scenes(
+        geometry=roi,
+        start_date="2024-01-01",
+        end_date="2024-12-31",
+        cloud_cover_max=0.3
+    )
+    
+    # 2. Spatial analysis
+    spatial_engine = SpatialDensityEngine()
+    spatial_result = spatial_engine.calculate_density(results['features'], roi)
+    
+    # 3. Temporal analysis
+    temporal_analyzer = TemporalAnalyzer()
+    datacube = temporal_analyzer.create_spatiotemporal_datacube(results['features'], roi)
+    temporal_patterns = temporal_analyzer.analyze_acquisition_patterns(datacube)
+    
+    # 4. Asset management (with user confirmation)
+    asset_manager = AssetManager(query.auth)
+    quota_info = await asset_manager.get_quota_info()
+    
+    if quota_info.remaining_area_km2 > 100:  # Check available quota
+        downloads = await asset_manager.activate_and_download_assets(
+            scenes=results['features'][:20],  # Download subset
+            clip_to_roi=roi
+        )
+    else:
+        downloads = None
+        print("Insufficient quota for downloads")
+    
+    # 5. Export to GeoPackage
+    geopackage_manager = GeoPackageManager()
+    geopackage_manager.create_scene_geopackage(
+        scenes=results['features'],
+        output_path="complete_analysis.gpkg",
+        roi=roi,
+        downloaded_files=downloads
+    )
+    
+    return {
+        'scenes': len(results['features']),
+        'spatial_analysis': spatial_result,
+        'temporal_patterns': temporal_patterns,
+        'downloads': len(downloads) if downloads else 0
+    }
 
-# Configure spatial analysis
-config = DensityConfig(
-    resolution=30.0,  # 30m grid resolution
-    method=DensityMethod.AUTO  # Automatic method selection
-)
-
-# Initialize spatial analysis engine
-engine = SpatialDensityEngine(config)
-
-# Calculate spatial density
-density_result = engine.calculate_density(
-    scene_footprints=results['features'],
-    roi_geometry=roi
-)
-
-print(f"Analysis completed using {density_result.method_used.value} method")
-print(f"Grid size: {density_result.grid_info['width']}×{density_result.grid_info['height']}")
-print(f"Density range: {density_result.stats['min']}-{density_result.stats['max']} scenes per cell")
+# Run complete workflow
+# results = await complete_analysis_workflow()
 ```
-
-### Advanced Metadata Analysis
-```python
-from planetscope_py import MetadataProcessor
-
-# Process metadata for quality assessment
-processor = MetadataProcessor()
-assessment = processor.assess_coverage_quality(
-    scenes=results["features"],
-    target_geometry=geometry
-)
-
-print(f"Total scenes: {assessment['total_scenes']}")
-print(f"Quality distribution: {assessment['quality_analysis']['suitability_distribution']}")
-print(f"Recommendations: {assessment['recommendations']}")
-```
-
-## Documentation Structure
-
-### Getting Started
-- **[Installation & Setup](Installation-&-Setup)** - Get started with planetscope-py
-- **[Authentication Guide](Authentication-Guide)** - Configure your Planet API credentials
-
-### Core Features
-- **[Scene Discovery](Scene-Discovery)** - Advanced scene search and filtering
-- **[Metadata Analysis](Metadata-Analysis)** - Comprehensive quality assessment
-- **[Spatial Density Analysis](Spatial-Density-Analysis)** - Multi-algorithm spatial analysis
-- **[Visualization & Export](Visualization-&-Export)** - GeoTIFF export and visualization
-- **[Rate Limiting & Performance](Rate-Limiting-and-Performance)** - Performance optimization
-
-### Advanced Features
-- **[Computational Methods](Computational-Methods)** - Rasterization, vector overlay, adaptive grid
-- **[Performance Optimization](Performance-Optimization)** - Method selection and tuning
-- **[High Resolution Analysis](High-Resolution-Analysis)** - 3m grid analysis and considerations
-
-### Examples
-- **[Examples & Tutorials](Examples-and-Tutorials)** - Real-world workflow examples
-- **[Spatial Analysis Examples](Spatial-Analysis-Examples)** - Density analysis workflows
-
-### Reference
-- **[Core API Reference](Core-API-Reference)** - Authentication, configuration, utilities
-- **[Planet API Reference](Planet-API-Reference)** - Scene discovery, metadata processing
-- **[Spatial Analysis API Reference](Spatial-Analysis-API-Reference)** - Density engine, configuration, methods
-- **[Troubleshooting](Troubleshooting)** - Common issues and solutions
-
-## Target Users
-
-- **Remote sensing researchers** conducting environmental monitoring studies
-- **GIS analysts** working with satellite imagery for operational applications
-- **Earth observation professionals** building specialized analysis tools
-- **Environmental monitoring agencies** requiring operational satellite data analysis
-- **Academic institutions** engaged in remote sensing education and research
-- **Commercial organizations** developing satellite imagery applications
 
 ## Installation
 
 ### Standard Installation
 ```bash
 pip install planetscope-py
+```
+
+### Enhanced Installation (with all optional features)
+```bash
+pip install planetscope-py[all]
 ```
 
 ### Development Installation
@@ -223,18 +253,30 @@ pip install -e .
 - Python 3.10 or higher
 - Planet API key (sign up at [planet.com](https://www.planet.com))
 - Internet connection for API access
-- Optional: rasterio, geopandas, matplotlib for spatial analysis features
+- Optional: Enhanced dependencies for temporal analysis, asset management, and GeoPackage export
 
 ## Success Metrics
 
 | Metric | Target | Current Status |
 |--------|--------|----------------|
-| Test Coverage | >90% | 100% (280/280 tests) |
+| Test Coverage | >90% | 100% (349/349 tests) |
 | Python Support | 3.10+ | Implemented |
 | Cross-Platform | Windows/macOS/Linux | Validated |
 | API Integration | Full Planet API | Complete |
 | Spatial Analysis | Multi-algorithm | Complete |
+| Temporal Analysis | 3D data cubes | Complete |
+| Asset Management | Quota monitoring | Complete |
+| Data Export | Professional GeoPackage | Complete |
 | Documentation | Comprehensive | Complete |
+
+## Target Users
+
+- **Remote sensing researchers** conducting environmental monitoring studies
+- **GIS analysts** working with satellite imagery for operational applications
+- **Earth observation professionals** building specialized analysis tools
+- **Environmental monitoring agencies** requiring operational satellite data analysis
+- **Academic institutions** engaged in remote sensing education and research
+- **Commercial organizations** developing satellite imagery applications
 
 ## Development Team
 
