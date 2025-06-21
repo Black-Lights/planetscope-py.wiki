@@ -86,6 +86,18 @@ print(f"Overall Quality: {metadata['overall_quality']:.2f}")
 ### Analyze Scene Collections
 
 ```python
+# Create a 100km x 100km polygon around Milan
+milan_polygon = {
+    "type": "Polygon",
+    "coordinates": [[
+        [8.55, 45.91],   # Northwest
+        [9.83, 45.91],   # Northeast  
+        [9.83, 45.02],   # Southeast
+        [8.55, 45.02],   # Southwest
+        [8.55, 45.91]    # Close polygon
+    ]]
+}
+
 # Search for scenes over a region
 results = query.search_scenes(
     geometry=milan_polygon,
