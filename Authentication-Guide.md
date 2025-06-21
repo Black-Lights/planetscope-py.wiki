@@ -431,7 +431,8 @@ if __name__ == "__main__":
 
 Once authentication is configured:
 
-1. **Explore Core Features**: See [[Phase 1: Foundation](https://claude.ai/chat/f2d0a1d7-f9da-44f6-be74-bdaf705b9d30)](Phase-1:-Foundation)
-2. **Try Examples**: Check [[Tutorials & Examples](https://claude.ai/chat/Tutorials-&-Examples)](Tutorials-&-Examples)
-3. **[API Reference](https://claude.ai/chat/API-Reference)**: Browse [API Reference](API-Reference)
-4. **Configuration**: Learn about [[Advanced Configuration](https://claude.ai/chat/Advanced-Configuration)](Advanced-Configuration)
+1. **Explore Core Features**: See [Phase 1 Foundation](Phase-1-Foundation)
+2. **Try Examples**: Check out [Tutorials & Examples](Examples‐and‐Tutorials)
+3. **Core API Reference**: Browse the [Core API Reference](Core‐API‐Reference)
+4. **Planet API Reference**: Browse the [Planet API Reference](Planet‐API‐Reference)
+5. **Configuration**: Learn about [Advanced Configuration](Advanced-Configuration)
