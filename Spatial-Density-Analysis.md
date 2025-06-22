@@ -47,8 +47,7 @@ print(f"Density range: {result.stats['min']}-{result.stats['max']} scenes per ce
 
 ### Grid Resolution
 The **resolution** parameter defines the size of each grid cell in meters:
-- **3m**: Ultra-high resolution for detailed analysis (sub-pixel level)
-- **10m**: High resolution matching PlanetScope native resolution
+- **3m**: High resolution matching PlanetScope native resolution
 - **30m**: Standard resolution for most applications
 - **100m**: Fast analysis for large areas
 - **1000m**: Regional-scale analysis
