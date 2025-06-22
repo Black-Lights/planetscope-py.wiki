@@ -214,7 +214,7 @@ print(f"{low_coverage_percentage:.1f}% of area has low coverage")
 ```python
 # Detailed analysis at PlanetScope native resolution
 config = DensityConfig(
-    resolution=10.0,  # Match PlanetScope pixel size
+    resolution=3.0,  # Match PlanetScope pixel size
     method=DensityMethod.RASTERIZATION,
     max_memory_gb=8.0
 )
@@ -231,18 +231,6 @@ config = DensityConfig(
     chunk_size_km=100.0
 )
 result = engine.calculate_density(scenes, large_roi)
-```
-
-### 4. Sub-Pixel Analysis
-```python
-# Analysis finer than scene resolution
-config = DensityConfig(
-    resolution=3.0,  # 3m cells (finer than 10m scenes)
-    method=DensityMethod.RASTERIZATION,
-    max_memory_gb=16.0
-)
-result = engine.calculate_density(scenes, roi)
-print("Sub-pixel density analysis reveals scene overlap patterns")
 ```
 
 ## Error Handling
