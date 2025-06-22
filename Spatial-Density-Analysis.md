@@ -28,7 +28,7 @@ results = query.search_scenes(
 # Configure spatial analysis
 config = DensityConfig(
     resolution=30.0,  # 30m grid cells
-    method=DensityMethod.RASTERIZATION  # Automatic method selection
+    method=DensityMethod.RASTERIZATION  # Rasterization method selection
 )
 
 # Calculate density
