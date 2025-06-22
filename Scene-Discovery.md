@@ -114,7 +114,7 @@ for i, result in enumerate(batch_results):
 ```python
 # Search for scenes first
 results = query.search_scenes(
-    geometry=geometry,
+    geometry=milan_polygon,
     start_date="2024-01-01",
     end_date="2024-03-31"
 )
@@ -137,7 +137,7 @@ print(f"High quality scenes: {len(high_quality_scenes)}")
 ```python
 # Get statistical overview without downloading full scenes
 stats = query.get_scene_stats(
-    geometry=geometry,
+    geometry=milan_polygon,
     start_date="2024-01-01",
     end_date="2024-12-31",
     interval="month"  # Monthly breakdown
