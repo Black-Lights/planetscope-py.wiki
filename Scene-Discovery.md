@@ -153,7 +153,7 @@ print("Monthly distribution:", stats['temporal_distribution'])
 
 ```python
 # Search for scenes
-results = query.search_scenes(geometry, "2024-01-01", "2024-01-31")
+results = query.search_scenes(milan_polygon, "2024-01-01", "2024-01-31")
 
 # Extract scene IDs
 scene_ids = [scene['id'] for scene in results['features'][:5]]
