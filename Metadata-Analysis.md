@@ -304,7 +304,7 @@ print(f"Spring: {seasonal.get('spring', 0)} scenes")
 print(f"Summer: {seasonal.get('summer', 0)} scenes") 
 print(f"Autumn: {seasonal.get('autumn', 0)} scenes")
 
-# Identify best quality scenes per month
+# Identify scenes per month
 monthly = assessment['temporal_analysis']['monthly_distribution']
 for month, count in monthly.items():
     print(f"{month}: {count} scenes available")
