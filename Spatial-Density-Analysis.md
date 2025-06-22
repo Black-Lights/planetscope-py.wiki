@@ -87,7 +87,7 @@ from planetscope_py.density_engine import DensityConfig, DensityMethod
 
 config = DensityConfig(
     resolution=30.0,                    # Grid cell size in meters
-    method=DensityMethod.AUTO,          # Computational method
+    method=DensityMethod.RASTERIZATION, # Computational method
     max_memory_gb=8.0,                  # Memory limit for calculations
     parallel_workers=4,                 # Number of CPU cores to use
     chunk_size_km=50.0,                 # Processing chunk size for large ROIs
