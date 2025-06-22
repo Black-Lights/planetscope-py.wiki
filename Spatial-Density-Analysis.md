@@ -18,9 +18,10 @@ from planetscope_py import SpatialDensityEngine, DensityConfig, DensityMethod, P
 from shapely.geometry import box
 
 # Search for scenes
+roi = box(9.04, 45.40, 9.28, 45.52),  # Milan area
 query = PlanetScopeQuery()
 results = query.search_scenes(
-    geometry=box(9.04, 45.40, 9.28, 45.52),  # Milan area
+    geometry=roi
     start_date="2024-06-01",
     end_date="2024-06-20"
 )
