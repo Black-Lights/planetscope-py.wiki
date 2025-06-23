@@ -33,18 +33,15 @@ For developers who want to contribute or use the latest features:
 git clone https://github.com/Black-Lights/planetscope-py.git
 cd planetscope-py
 
-# Create and activate virtual environment
-python -m venv myvenv
+# Creating a virtual environment
+python -m venv planetscope_env
+.\planetscope_env\Scripts\Activate.ps1 # Windows
+pip install wheel setuptools
+python.exe -m pip install --upgrade pip
 
-# Activate virtual environment
-# On Windows:
-myvenv\Scripts\activate
-# On macOS/Linux:
-source myvenv/bin/activate
-
-# Install in editable mode with development dependencies
-pip install -e .
+# Install enhanced dependencies for full functionality
 pip install -r requirements-dev.txt
+pip install -e . 
 ```
 
 ### Method 3: Conda Installation
