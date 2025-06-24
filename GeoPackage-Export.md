@@ -41,6 +41,7 @@ print(f"Found {result['scenes_found']} scenes, {result['coverage_ratio']:.1%} co
 ```python
 from planetscope_py import GeoPackageManager, GeoPackageConfig, PlanetScopeQuery
 from shapely.geometry import Polygon
+import geopandas as gpd
 
 # Step 1: Define your region of interest
 milan_polygon = Polygon([
@@ -68,16 +69,19 @@ config = GeoPackageConfig(
 geopackage_manager = GeoPackageManager(config=config)
 
 # Step 4: Create comprehensive GeoPackage
-layer_info = geopackage_manager.create_scene_geopackage(
+geopackage_path = geopackage_manager.create_scene_geopackage(
     scenes=results['features'],
     output_path="milan_analysis.gpkg",
     roi=milan_polygon
     # Note: only include downloaded_files parameter if you have actual imagery files
 )
 
-print(f" GeoPackage created: milan_analysis.gpkg")
-print(f" Features: {layer_info.feature_count}")
-print(f" Geometry type: {layer_info.geometry_type}")
+print(f" GeoPackage created: {geopackage_path}")
+
+# Get layer information using GeoPandas
+gdf = gpd.read_file(geopackage_path, layer="scene_footprints")
+print(f" Features: {len(gdf)}")
+print(f" Geometry type: {gdf.geometry.geom_type.iloc[0] if len(gdf) > 0 else 'Unknown'}")
 ```
 
 ## One-Line Functions Reference
