@@ -739,12 +739,12 @@ plot_options = {
 
 | Colormap | Best For | Style |
 |----------|----------|-------|
-| `"viridis"` | General use | Purple to yellow |
+| `"turbo"` | **Default** - General use | Blue → cyan → green → yellow → red |
+| `"viridis"` | Scientific publications | Purple to yellow |
 | `"plasma"` | High contrast | Purple to pink |
 | `"inferno"` | Dark backgrounds | Black to yellow |
 | `"magma"` | Publications | Black to white |
-| `"jet"` | Traditional | Blue to red |
-| `"hot"` | Temperature data | Black to white |
+| `"jet"` | Traditional (not recommended) | Blue to red |
 
 ## Performance Optimization
 
