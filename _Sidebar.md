@@ -8,7 +8,7 @@
 **Core Features**
 - [Scene Discovery](Scene-Discovery)
 - [Metadata Analysis](Metadata-Analysis)
-- [Spatial Density Analysis](Spatial-Density-Analysis)
+- [Spatial Density Analysis and Visualization](Spatial-Density-Analysis)
 - [Visualization & Export](Visualization-&-Export)
 - [Rate Limiting & Performance](Rate-Limiting-and-Performance)
 
