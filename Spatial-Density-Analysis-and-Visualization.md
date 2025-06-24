@@ -1,6 +1,6 @@
-# Spatial Density Analysis
+# Spatial Density Analysis & Visualization
 
-The enhanced spatial density analysis engine is a core component of PlanetScope-py that calculates scene coverage density with coordinate system fixes, increased scene footprint limits, and one-line functions for rapid analysis.
+PlanetScope-py provides comprehensive spatial density analysis with enhanced visualization capabilities. This guide covers the complete workflow from scene density calculation to professional visualization output with coordinate system fixes and increased scene footprint limits.
 
 ## Enhanced Features
 
@@ -36,6 +36,13 @@ result = quick_planet_analysis(milan_roi, "last_month")
 
 print(f"Found {result['scenes_found']} scenes")
 print(f"Mean density: {result['summary']['mean_density']:.1f}")
+
+# With cloud cover filtering
+result = quick_planet_analysis(
+    milan_roi, "last_month", 
+    cloud_cover_max=0.1,  # Only 10% cloud cover max
+    resolution=30
+)
 ```
 
 ### Standard Workflow
@@ -67,6 +74,99 @@ result = engine.calculate_density(
 print(f"Grid: {result.grid_info['width']}×{result.grid_info['height']} cells")
 ```
 
+### Quick Analysis with All Parameters
+
+```python
+from planetscope_py import quick_planet_analysis
+
+# Complete parameter example
+result = quick_planet_analysis(
+    roi=milan_roi,                          # ROI polygon (required)
+    period="last_month",                    # Time period (default: "last_month")
+    output_dir="./my_analysis",             # Output directory (default: "./output")
+    max_scenes_footprint=300,               # Max scenes in footprint plot (default: 150)
+    show_plots=True,                        # Show plots in notebooks (default: True)
+    
+    # Configuration overrides (all optional):
+    resolution=30.0,                        # Grid resolution in meters (default: 30.0)
+    cloud_cover_max=0.1,                    # Max cloud cover (default: 0.2)
+    method="rasterization",                 # Density method (default: "rasterization")
+    clip_to_roi=True,                       # Clip outputs to ROI (default: True)
+    create_visualizations=True,             # Generate plots (default: True)
+    export_geotiff=True,                    # Export GeoTIFF (default: True)
+    coordinate_system_fixes=True,           # Enable coordinate fixes (default: True)
+    force_single_chunk=False,               # Force single chunk processing (default: False)
+    validate_geometries=True,               # Validate input geometries (default: True)
+    chunk_size_km=200.0,                    # Processing chunk size (default: 200.0)
+    max_memory_gb=16.0,                     # Memory limit (default: 16.0)
+    parallel_workers=4,                     # Number of CPU cores (default: 4)
+    no_data_value=-9999.0                   # NoData value (default: -9999.0)
+)
+```
+
+### Parameter Reference for Quick Analysis
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| **Required Parameters** |
+| `roi` | Polygon/list | - | Region of interest geometry |
+| **Basic Parameters** |
+| `period` | str | "last_month" | Time period ("last_month", "last_3_months", "YYYY-MM-DD/YYYY-MM-DD") |
+| `output_dir` | str | "./output" | Output directory for results |
+| `max_scenes_footprint` | int | 150 | Maximum scenes in footprint visualizations |
+| `show_plots` | bool | True | Whether to display plots in notebooks |
+| **Analysis Configuration** |
+| `resolution` | float | 30.0 | Grid cell size in meters (3.0-1000.0) |
+| `cloud_cover_max` | float | 0.2 | Maximum cloud cover threshold (0.0-1.0) |
+| `method` | str | "rasterization" | Density calculation method |
+| `clip_to_roi` | bool | True | Clip outputs to ROI polygon shape |
+| **Visualization Control** |
+| `create_visualizations` | bool | True | Generate visualization plots |
+| `export_geotiff` | bool | True | Export GeoTIFF files with QML styling |
+| **Advanced Configuration** |
+| `coordinate_system_fixes` | bool | True | Enable coordinate system corrections |
+| `force_single_chunk` | bool | False | Force single chunk processing |
+| `validate_geometries` | bool | True | Validate input geometries |
+| `chunk_size_km` | float | 200.0 | Processing chunk size in kilometers |
+| `max_memory_gb` | float | 16.0 | Maximum memory usage in GB |
+| `parallel_workers` | int | 4 | Number of parallel processing workers |
+| `no_data_value` | float | -9999.0 | Value for areas outside ROI |
+
+### Common Usage Patterns
+
+```python
+# Basic analysis with cloud filtering
+result = quick_planet_analysis(
+    milan_roi, "last_month", 
+    cloud_cover_max=0.1
+)
+
+# High-resolution analysis
+result = quick_planet_analysis(
+    milan_roi, "2025-01-01/2025-01-31",
+    resolution=10.0,
+    max_scenes_footprint=500
+)
+
+# Memory-optimized for large areas
+result = quick_planet_analysis(
+    large_roi, "last_3_months",
+    resolution=100.0,
+    method="adaptive_grid",
+    max_memory_gb=8.0,
+    chunk_size_km=50.0
+)
+
+# Custom output without visualizations
+result = quick_planet_analysis(
+    roi, "last_month",
+    output_dir="./custom_analysis",
+    create_visualizations=False,
+    export_geotiff=True,
+    show_plots=False
+)
+```
+
 ## One-Line Functions
 
 ### Individual Plot Functions
@@ -95,6 +195,50 @@ result = quick_planet_analysis(milan_roi, "last_month")
 # Individual plots from results
 plot_density_only(result['density_result'], milan_roi, "density.png")
 ```
+
+## Function Type Comparison
+
+### Two Types of Plotting Functions
+
+**Type 1: Complete Workflow Functions** (run full analysis)
+```python
+# These run the ENTIRE analysis pipeline first, then extract plots
+fig = plot_density_map_only(milan_roi, "last_month", "density.png")
+# ↑ Runs: Planet API → Scene Discovery → Density Calculation → Plot
+
+# Process: ROI + Time → Full Analysis → Extract Plot  
+# Performance: Slower (includes API calls and computation)
+# Use case: One-line convenience when starting from scratch
+```
+
+**Type 2: Direct Visualization Functions** (use existing results)
+```python
+# These work with pre-computed analysis results
+result = quick_planet_analysis(milan_roi, "last_month")  # Analysis once
+fig = plot_density_only(result['density_result'], milan_roi, "density.png")
+# ↑ Uses: Pre-computed DensityResult → Direct Plot
+
+# Process: DensityResult → Direct Plotting
+# Performance: Faster (no API calls, just visualization)  
+# Use case: Multiple plots from same analysis results
+```
+
+### Efficiency Comparison
+
+```python
+# INEFFICIENT: Each function runs full analysis
+fig1 = plot_density_map_only(roi, "last_month")      # API + Analysis #1
+fig2 = plot_footprints_only(roi, "last_month")       # API + Analysis #2  
+fig3 = plot_histogram_only(roi, "last_month")        # API + Analysis #3
+
+# EFFICIENT: Analysis once, multiple visualizations
+result = quick_planet_analysis(roi, "last_month")    # API + Analysis (once)
+fig1 = plot_density_only(result['density_result'], roi)      # Plot only
+fig2 = plot_footprints_only(result['scene_polygons'], roi)   # Plot only
+fig3 = plot_histogram_only(result['density_result'], roi)    # Plot only
+```
+
+**Recommendation**: Use Type 2 (direct visualization) for better performance when creating multiple plots.
 
 ## Key Concepts
 
@@ -151,15 +295,118 @@ config = DensityConfig(
 )
 ```
 
-### Method Selection
+## Enhanced Visualization
+
+### Four-Panel Summary Plot with Fixes
+
+The enhanced `create_summary_plot()` generates a comprehensive visualization with coordinate system fixes:
+
+1. **Density Map**: Spatial distribution with corrected orientation
+2. **Density Distribution**: Histogram with dynamic bins
+3. **Statistics Summary**: Enhanced metrics table
+4. **Scene Footprints**: Scene boundaries with increased limits (150+)
 
 ```python
-# Automatic selection (recommended)
-config = DensityConfig(method=DensityMethod.AUTO)
+from planetscope_py.visualization import DensityVisualizer
 
-# Force specific method
-config = DensityConfig(method=DensityMethod.RASTERIZATION)
+result = quick_planet_analysis(milan_roi, "last_month")
+
+visualizer = DensityVisualizer()
+fig = visualizer.create_summary_plot(
+    density_result=result['density_result'],
+    roi_polygon=milan_roi,
+    save_path="enhanced_summary.png",
+    max_scenes_footprint=300,  # Enhanced: increased from 50
+    show_plot=True  # Fixed: proper notebook display
+)
 ```
+
+### Enhanced Customization
+
+```python
+# Advanced options with coordinate fixes
+fig = visualizer.create_summary_plot(
+    density_result=result['density_result'],
+    roi_polygon=roi,
+    scene_polygons=result['scene_polygons'],
+    save_path="custom_analysis.png",
+    clip_to_roi=True,  # Enhanced: proper polygon clipping
+    max_scenes_footprint=500,  # Enhanced: up to 1000+
+    show_plot=True
+)
+```
+
+### Individual Plot Functions
+
+#### Density Map Only
+
+```python
+from planetscope_py import plot_density_map_only
+
+# One-line density map with coordinate fixes
+fig = plot_density_map_only(
+    milan_roi, "last_month", 
+    save_path="density.png",
+    resolution=30,
+    clip_to_roi=True
+)
+```
+
+#### Scene Footprints Only
+
+```python
+from planetscope_py import plot_footprints_only
+
+# Enhanced footprint plot with increased limits
+fig = plot_footprints_only(
+    milan_roi, "last_month",
+    save_path="footprints.png", 
+    max_scenes=500  # Enhanced: up to 1000+
+)
+```
+
+#### Histogram Only
+
+```python
+from planetscope_py import plot_histogram_only
+
+# Dynamic histogram with proper bins
+fig = plot_histogram_only(
+    milan_roi, "last_month",
+    save_path="histogram.png",
+    clip_to_roi=True
+)
+```
+
+## Enhanced GeoTIFF Export
+
+### One-Line Export with Fixes
+
+```python
+from planetscope_py import export_geotiff_only
+
+# Enhanced export with coordinate fixes
+success = export_geotiff_only(
+    milan_roi, "last_month", 
+    output_path="density.tif",
+    clip_to_roi=True
+)
+
+# Automatically creates:
+# - density.tif (GeoTIFF with coordinate fixes)
+# - density.qml (QGIS style file)
+```
+
+### Enhanced File Properties
+
+The exported GeoTIFF includes:
+
+- **Coordinate System**: Fixed orientation and proper CRS handling
+- **Spatial Reference**: WGS84 (EPSG:4326) with PROJ error handling
+- **Data Type**: 32-bit floating point
+- **NoData Value**: -9999 for areas outside ROI
+- **Compression**: LZW compression for smaller files
+- **Enhanced Metadata**: Method, resolution, coordinate fixes applied
 
 ## Understanding Results
 
@@ -195,16 +442,6 @@ Density values represent the **number of scenes covering each grid cell**:
 - **1-5**: Low coverage
 - **6-15**: Moderate coverage  
 - **16+**: High coverage
-
-## Performance Guidelines
-
-| Use Case | Recommended Method | Enhanced Features |
-|----------|-------------------|-------------------|
-| Quick analysis | `quick_planet_analysis()` | One-line execution |
-| Standard workflow | Rasterization | Fixed coordinates |
-| High precision | Vector Overlay | Enhanced clipping |
-| Large areas | Adaptive Grid | Memory optimization |
-| High resolution (3-10m) | Rasterization | Coordinate fixes |
 
 ## Advanced Use Cases
 
@@ -274,73 +511,7 @@ print(f"  Computation time: {result['summary']['computation_time_s']:.1f}s")
 print(f"  Scenes displayed: {result['summary']['max_scenes_displayed']}")
 ```
 
-### 4. Comparative Analysis Across Methods
-
-```python
-# Compare methods with enhanced features
-methods = ['rasterization', 'vector_overlay', 'adaptive_grid']
-comparison_results = {}
-
-for method in methods:
-    print(f"Running {method} analysis...")
-    result = quick_planet_analysis(
-        roi, "last_month", 
-        method=method,
-        max_scenes_footprint=200,             # Enhanced limits
-        create_visualizations=False,          # Skip plots for comparison
-        export_geotiff=False
-    )
-    
-    comparison_results[method] = {
-        'computation_time': result['summary']['computation_time_s'],
-        'mean_density': result['summary']['mean_density'],
-        'method_used': result['density_result'].method_used.value,
-        'coordinate_fixes': result['summary'].get('coordinate_system_corrected', False)
-    }
-
-# Display comparison
-print("\nMethod Comparison:")
-for method, stats in comparison_results.items():
-    print(f"{method:15} | {stats['computation_time']:6.2f}s | {stats['mean_density']:6.1f} avg | Fixes: {stats['coordinate_fixes']}")
-```
-
-### 5. Temporal Analysis with Enhanced Features
-
-```python
-# Multi-period analysis with enhanced visualization
-time_periods = [
-    "2024-01-01/2024-01-31",  # January
-    "2024-04-01/2024-04-30",  # April  
-    "2024-07-01/2024-07-31",  # July
-    "2024-10-01/2024-10-31"   # October
-]
-
-temporal_results = {}
-for i, period in enumerate(time_periods):
-    print(f"Analyzing period {i+1}/4: {period}")
-    
-    result = quick_planet_analysis(
-        roi, period,
-        resolution=50.0,
-        max_scenes_footprint=300,             # Enhanced: more scenes
-        output_dir=f"./temporal_analysis/period_{i+1}",
-        coordinate_system_fixes=True          # Consistent coordinates
-    )
-    
-    temporal_results[period] = result['summary']['mean_density']
-
-# Seasonal analysis
-seasonal_avg = sum(temporal_results.values()) / len(temporal_results)
-print(f"\nTemporal Analysis Summary:")
-print(f"Seasonal average density: {seasonal_avg:.1f} scenes/pixel")
-
-for period, density in temporal_results.items():
-    month = period.split('-')[1]
-    deviation = ((density - seasonal_avg) / seasonal_avg) * 100
-    print(f"  {month}: {density:.1f} ({deviation:+.0f}% from average)")
-```
-
-### 6. Quality Control and Validation
+### 4. Quality Control and Validation
 
 ```python
 # Enhanced quality control workflow
@@ -393,35 +564,35 @@ def validate_analysis_quality(result, roi_polygon):
 validation = validate_analysis_quality(result, roi)
 ```
 
-## Enhanced Visualization
+## Batch Visualization
 
-### Summary Plot with Fixes
+### Enhanced Batch Processing
 
 ```python
-from planetscope_py.visualization import DensityVisualizer
+from planetscope_py.visualization import batch_plot_generation
 
-result = quick_planet_analysis(milan_roi, "last_month")
+# Enhanced batch visualization with increased limits
+results_list = [result1, result2, result3]
+roi_list = [roi1, roi2, roi3]
 
-# Enhanced 4-panel summary with coordinate fixes
-visualizer = DensityVisualizer()
-fig = visualizer.create_summary_plot(
-    density_result=result['density_result'],
-    roi_polygon=milan_roi,
-    max_scenes_footprint=300  # Enhanced: increased limits
+plot_paths = batch_plot_generation(
+    results_list, roi_list,
+    output_dir="./enhanced_batch_plots",
+    max_scenes_per_plot=300,  # Enhanced: increased from 50
+    clip_to_roi=True,
+    coordinate_fixes=True
 )
 ```
 
-### One-Line Exports
+## Performance Guidelines
 
-```python
-# Enhanced GeoTIFF with coordinate fixes
-success = export_geotiff_only(milan_roi, "last_month", "density.tif")
-# Automatically creates: density.tif + density.qml (QGIS style)
-
-# Individual plots with fixes
-plot_density_map_only(milan_roi, "last_month", "density.png")
-plot_footprints_only(milan_roi, "last_month", "footprints.png", max_scenes=500)
-```
+| Use Case | Recommended Method | Enhanced Features |
+|----------|-------------------|-------------------|
+| Quick analysis | `quick_planet_analysis()` | One-line execution |
+| Standard workflow | Rasterization | Fixed coordinates |
+| High precision | Vector Overlay | Enhanced clipping |
+| Large areas | Adaptive Grid | Memory optimization |
+| High resolution (3-10m) | Rasterization | Coordinate fixes |
 
 ## Troubleshooting Guide
 
@@ -498,123 +669,82 @@ fig = plot_histogram_only(roi, "last_month", "histogram.png")
 # No more fixed 11-19 ranges - bins adapt to actual data
 ```
 
-#### Issue: Slow Performance
+## Configuration Reference
+
+### DensityConfig Parameters
+
 ```python
-# Problem: Analysis takes too long
-# Solution: Enhanced method selection and optimization
+from planetscope_py import DensityConfig, DensityMethod
 
-# Check dataset characteristics first
-roi_area = calculate_area_km2(roi)
-estimated_scenes = roi_area * 0.1  # Rough estimate
-
-if roi_area > 1000:  # Large area
-    method = DensityMethod.ADAPTIVE_GRID
-    resolution = 100.0
-elif estimated_scenes > 500:  # Many scenes
-    method = DensityMethod.RASTERIZATION
-    resolution = 30.0
-else:
-    method = DensityMethod.AUTO
-    resolution = 30.0
-
-result = quick_planet_analysis(
-    roi, "last_month",
-    method=method,
-    resolution=resolution,
-    parallel_workers=6                        # Enhanced: use more cores
+config = DensityConfig(
+    resolution=30.0,                          # Grid cell size in meters (default: 30.0)
+    method=DensityMethod.RASTERIZATION,       # Computational method (default: RASTERIZATION)
+    chunk_size_km=200.0,                      # Processing chunk size in km (default: 200.0)
+    max_memory_gb=16.0,                       # Memory limit in GB (default: 16.0)
+    parallel_workers=4,                       # Number of CPU cores (default: 4)
+    no_data_value=-9999.0,                    # NoData value (default: -9999.0)
+    coordinate_system_fixes=True,             # Enable coordinate fixes (default: True)
+    force_single_chunk=False,                 # Force single chunk processing (default: False)
+    validate_geometries=True                  # Validate input geometries (default: True)
 )
 ```
 
-### Performance Monitoring
+#### Configuration Options
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `resolution` | float | 30.0 | Grid cell size in meters (3.0-1000.0) |
+| `method` | DensityMethod | RASTERIZATION | Computational method |
+| `chunk_size_km` | float | 200.0 | Processing chunk size in kilometers |
+| `max_memory_gb` | float | 16.0 | Maximum memory usage in GB |
+| `parallel_workers` | int | 4 | Number of parallel processing workers |
+| `no_data_value` | float | -9999.0 | Value for areas outside ROI |
+| `coordinate_system_fixes` | bool | True | Enable coordinate system corrections |
+| `force_single_chunk` | bool | False | Force single chunk processing |
+| `validate_geometries` | bool | True | Validate input geometries |
+
+#### Method Options
+
+| Method | Value | Best For | Performance |
+|--------|-------|----------|-------------|
+| `DensityMethod.AUTO` | "auto" | Automatic selection | Variable |
+| `DensityMethod.RASTERIZATION` | "rasterization" | Most use cases | Fastest |
+| `DensityMethod.VECTOR_OVERLAY` | "vector_overlay" | High precision | Moderate |
+| `DensityMethod.ADAPTIVE_GRID` | "adaptive_grid" | Large areas | Memory efficient |
+
+### Visualization Configuration
+
+#### DensityVisualizer Parameters
 
 ```python
-import time
+from planetscope_py.visualization import DensityVisualizer
 
-# Enhanced performance monitoring
-start_time = time.time()
-result = quick_planet_analysis(roi, "last_month")
-total_time = time.time() - start_time
-
-print(f"Performance Report:")
-print(f"  Total time: {total_time:.1f}s")
-print(f"  Computation time: {result['summary']['computation_time_s']:.1f}s")
-print(f"  Overhead: {total_time - result['summary']['computation_time_s']:.1f}s")
-print(f"  Method used: {result['density_result'].method_used.value}")
-print(f"  Grid size: {result['density_result'].grid_info['width']}×{result['density_result'].grid_info['height']}")
-
-# Performance recommendations
-if total_time > 120:  # More than 2 minutes
-    print("\n⚡ Performance Tips:")
-    print("  - Try resolution=100.0 for faster analysis")
-    print("  - Use method='rasterization' for speed")
-    print("  - Reduce max_scenes_footprint for faster visualization")
-```
-
-### Debug Mode
-
-```python
-# Enhanced debug information
-import logging
-logging.getLogger('planetscope_py').setLevel(logging.DEBUG)
-
-# Run analysis with detailed logging
-result = quick_planet_analysis(
-    roi, "last_month",
-    resolution=30.0,
-    max_scenes_footprint=200
+visualizer = DensityVisualizer(
+    figsize=(12, 8)                           # Figure size in inches (default: (12, 8))
 )
 
-# Check debug information
-print(f"Debug Info:")
-print(f"  Coordinate fixes applied: {result['summary'].get('coordinate_system_corrected', False)}")
-print(f"  ROI clipping: {result['summary'].get('roi_clipped', False)}")
-print(f"  Enhanced features: {result['summary'].get('enhanced_version', False)}")
+# Plot configuration options
+plot_options = {
+    'colormap': 'viridis',                    # Colormap (default: 'viridis')
+    'title': 'Custom Title',                  # Plot title
+    'save_path': 'output.png',               # Save path (optional)
+    'show_stats': True,                       # Show statistics (default: True)
+    'clip_to_roi': True,                      # Clip to ROI (default: True)
+    'show_plot': True,                        # Display plot (default: True)
+    'max_scenes': 300                         # Max scenes in footprint plots
+}
 ```
 
-### Common Issues and Solutions
+#### Available Colormaps
 
-```python
-# Memory management with enhanced configuration
-try:
-    result = quick_planet_analysis(large_roi, "last_month", resolution=30.0)
-except MemoryError:
-    # Fallback with optimized settings
-    result = quick_planet_analysis(
-        large_roi, "last_month", 
-        resolution=100.0,           # Coarser resolution
-        max_memory_gb=8.0,         # Lower memory limit
-        chunk_size_km=50.0         # Smaller chunks
-    )
-
-# Enhanced coordinate system validation
-from planetscope_py.exceptions import ValidationError
-
-try:
-    result = quick_planet_analysis(roi, "last_month")
-except ValidationError as e:
-    print(f"Validation failed: {e}")
-    # Enhanced error messages include coordinate system context
-
-# Performance optimization with method selection
-if roi_area_km2 > 1000:  # Large area
-    method = DensityMethod.ADAPTIVE_GRID
-elif scene_count > 500:  # Many scenes
-    method = DensityMethod.RASTERIZATION  
-else:
-    method = DensityMethod.AUTO
-
-result = quick_planet_analysis(roi, "last_month", method=method)
-```
-
-### Enhanced Error Recovery
-
-| Error Type | Enhanced Solution | Configuration |
-|------------|-------------------|---------------|
-| MemoryError | Automatic chunking + reduced resolution | `chunk_size_km=50.0, resolution=100.0` |
-| PROJ errors | Multiple CRS fallbacks | `coordinate_system_fixes=True` |
-| Large datasets | Adaptive grid method | `method=DensityMethod.ADAPTIVE_GRID` |
-| Coordinate issues | Built-in fixes | `coordinate_system_fixes=True` |
-| Geometry errors | Automatic validation | `validate_geometries=True` |
+| Colormap | Best For | Style |
+|----------|----------|-------|
+| `"viridis"` | General use | Purple to yellow |
+| `"plasma"` | High contrast | Purple to pink |
+| `"inferno"` | Dark backgrounds | Black to yellow |
+| `"magma"` | Publications | Black to white |
+| `"jet"` | Traditional | Blue to red |
+| `"hot"` | Temperature data | Black to white |
 
 ## Performance Optimization
 
@@ -661,117 +791,60 @@ balanced_config = {
 }
 ```
 
-## Configuration Reference
+## Enhanced Error Recovery
 
-### DensityConfig Parameters
+| Error Type | Enhanced Solution | Configuration |
+|------------|-------------------|---------------|
+| MemoryError | Automatic chunking + reduced resolution | `chunk_size_km=50.0, resolution=100.0` |
+| PROJ errors | Multiple CRS fallbacks | `coordinate_system_fixes=True` |
+| Large datasets | Adaptive grid method | `method=DensityMethod.ADAPTIVE_GRID` |
+| Coordinate issues | Built-in fixes | `coordinate_system_fixes=True` |
+| Geometry errors | Automatic validation | `validate_geometries=True` |
 
-```python
-from planetscope_py import DensityConfig, DensityMethod
+## Summary
 
-config = DensityConfig(
-    resolution=30.0,                          # Grid cell size in meters (default: 30.0)
-    method=DensityMethod.RASTERIZATION,       # Computational method (default: RASTERIZATION)
-    chunk_size_km=200.0,                      # Processing chunk size in km (default: 200.0)
-    max_memory_gb=16.0,                       # Memory limit in GB (default: 16.0)
-    parallel_workers=4,                       # Number of CPU cores (default: 4)
-    no_data_value=-9999.0,                    # NoData value (default: -9999.0)
-    coordinate_system_fixes=True,             # Enable coordinate fixes (default: True)
-    force_single_chunk=False,                 # Force single chunk processing (default: False)
-    validate_geometries=True                  # Validate input geometries (default: True)
-)
-```
+The enhanced spatial density analysis and visualization system provides:
 
-#### Configuration Options
+- **Fixed coordinate system display** ensuring proper geographic alignment
+- **Increased scene footprint limits** with defaults of 150-300 and support up to 1000+
+- **One-line functions** for rapid individual plot generation
+- **Enhanced ROI clipping** with proper polygon-shaped outputs
+- **Robust error handling** for PROJ database and memory issues
+- **Professional GeoTIFF export** with automatic QGIS styling
 
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `resolution` | float | 30.0 | Grid cell size in meters (3.0-1000.0) |
-| `method` | DensityMethod | RASTERIZATION | Computational method |
-| `chunk_size_km` | float | 200.0 | Processing chunk size in kilometers |
-| `max_memory_gb` | float | 16.0 | Maximum memory usage in GB |
-| `parallel_workers` | int | 4 | Number of parallel processing workers |
-| `no_data_value` | float | -9999.0 | Value for areas outside ROI |
-| `coordinate_system_fixes` | bool | True | Enable coordinate system corrections |
-| `force_single_chunk` | bool | False | Force single chunk processing |
-| `validate_geometries` | bool | True | Validate input geometries |
+All coordinate system issues have been resolved, scene display limits increased, and simplified interfaces added for efficient analysis workflows.
 
-#### Method Options
+## Related Documentation
 
-| Method | Value | Best For | Performance |
-|--------|-------|----------|-------------|
-| `DensityMethod.AUTO` | "auto" | Automatic selection | Variable |
-| `DensityMethod.RASTERIZATION` | "rasterization" | Most use cases | Fastest |
-| `DensityMethod.VECTOR_OVERLAY` | "vector_overlay" | High precision | Moderate |
-| `DensityMethod.ADAPTIVE_GRID` | "adaptive_grid" | Large areas | Memory efficient |
+### Core Features
+- [[Scene Discovery|Scene-Discovery]]: Discover and filter PlanetScope imagery
+- [[Metadata Analysis|Metadata-Analysis]]: Extract and analyze scene metadata
+- [[Rate Limiting & Performance|Rate-Limiting-and-Performance]]: Optimize API usage and performance
 
-### WorkflowConfig Parameters
-
-```python
-# Workflow defaults (accessed via quick_planet_analysis)
-config_overrides = {
-    'resolution': 30.0,                       # Analysis resolution (default: 30.0)
-    'cloud_cover_max': 0.2,                   # Max cloud cover (default: 0.2)
-    'method': 'rasterization',                # Method string (default: 'rasterization')
-    'max_scenes_footprint': 150,              # Max scenes in plots (default: 150)
-    'clip_to_roi': True,                      # Clip outputs to ROI (default: True)
-    'create_visualizations': True,            # Generate plots (default: True)
-    'export_geotiff': True,                   # Export GeoTIFF (default: True)
-    'show_plots': True                        # Display in notebooks (default: True)
-}
-
-result = quick_planet_analysis(roi, "last_month", **config_overrides)
-```
-
-## Visualization Configuration
-
-### DensityVisualizer Parameters
-
-```python
-from planetscope_py.visualization import DensityVisualizer
-
-visualizer = DensityVisualizer(
-    figsize=(12, 8)                           # Figure size in inches (default: (12, 8))
-)
-
-# Plot configuration options
-plot_options = {
-    'colormap': 'viridis',                    # Colormap (default: 'viridis')
-    'title': 'Custom Title',                  # Plot title
-    'save_path': 'output.png',               # Save path (optional)
-    'show_stats': True,                       # Show statistics (default: True)
-    'clip_to_roi': True,                      # Clip to ROI (default: True)
-    'show_plot': True,                        # Display plot (default: True)
-    'max_scenes': 300                         # Max scenes in footprint plots
-}
-```
-
-#### Visualization Options
-
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `figsize` | tuple | (12, 8) | Figure size in inches |
-| `colormap` | str | "viridis" | Matplotlib colormap name |
-| `title` | str | Auto-generated | Plot title |
-| `save_path` | str | None | Path to save plot |
-| `show_stats` | bool | True | Display statistics on plot |
-| `clip_to_roi` | bool | True | Clip output to ROI shape |
-| `show_plot` | bool | True | Display plot in notebook |
-| `max_scenes` | int | 150 | Maximum scenes in footprint plots |
-
-#### Available Colormaps
-
-| Colormap | Best For | Style |
-|----------|----------|-------|
-| `"viridis"` | General use | Purple to yellow |
-| `"plasma"` | High contrast | Purple to pink |
-| `"inferno"` | Dark backgrounds | Black to yellow |
-| `"magma"` | Publications | Black to white |
-| `"jet"` | Traditional | Blue to red |
-| `"hot"` | Temperature data | Black to white |
-
-## Next Steps
-
-- [[Visualization & Export|Visualization-&-Export]]: Enhanced visualization with coordinate fixes
-- [[Computational Methods|Computational-Methods]]: Detailed method comparison
-- [[High Resolution Analysis|High-Resolution-Analysis]]: Advanced 3m analysis techniques
+### Advanced Analysis
+- [[Temporal Analysis|Temporal-Analysis]]: Time-series analysis and seasonal patterns
+- [[Asset Management|Asset-Management]]: Download and manage imagery assets
+- [[Computational Methods|Computational-Methods]]: Understanding enhanced density calculation methods
+- [[High Resolution Analysis|High-Resolution-Analysis]]: Advanced techniques with coordinate fixes
 - [[Performance Optimization|Performance-Optimization]]: Enhanced optimization strategies
+
+### Integration & Workflows
+- [[Complete Analysis Workflows|Complete-Analysis-Workflows]]: End-to-end analysis pipelines
+- [[GeoPackage Export|GeoPackage-Export]]: Professional GIS data export
+
+### Examples & Tutorials
+- [[Examples & Tutorials|Examples-and-Tutorials]]: Comprehensive tutorial collection
+- [[Spatial Analysis Examples|Spatial-Analysis-Examples]]: Hands-on spatial analysis tutorials
+
+### API Reference
+- [[Core API Reference|Core-API-Reference]]: Foundation API documentation
+- [[Planet API Reference|Planet-API-Reference]]: Planet API integration reference
+- [[Spatial Analysis API Reference|Spatial-Analysis-API-Reference]]: Complete spatial analysis API
+
+### Getting Started
+- [[Home|Home]]: Library overview and quick start
+- [[Installation & Setup|Installation-&-Setup]]: Installation and configuration guide
+- [[Authentication Guide|Authentication-Guide]]: Planet API authentication setup
+
+### Support
+- [[Troubleshooting|Troubleshooting]]: Common issues and solutions
