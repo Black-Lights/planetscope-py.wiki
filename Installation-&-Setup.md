@@ -20,8 +20,8 @@ This guide will help you install and configure planetscope-py for your developme
 ### Method 1: Standard Installation (Recommended)
 
 ```bash
-# Install from PyPI (when available)
-pip install planetscope-py   # NOTE: Use Virtual Environment.
+# Install from PyPI 
+pip install planetscope-py[all]   # NOTE: Use Virtual Environment.
 ```
 
 ### Method 2: Development Installation
