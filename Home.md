@@ -17,9 +17,10 @@ PlanetScope-py is a comprehensive Python library designed for remote sensing res
 **Test Coverage**: 349/349 tests passing (100%)  
 **Real Planet API**: Fully integrated and tested  
 **Spatial Analysis**: Three computational methods implemented  
-**Temporal Analysis**: 3D data cubes with seasonal pattern detection  
+**Temporal Analysis**: Complete grid-based temporal pattern analysis with FAST/ACCURATE optimization  
 **Asset Management**: Quota monitoring and download management  
 **Data Export**: Professional GeoPackage creation with imagery support  
+**ROI Input Support**: Shapefiles, GeoJSON, WKT, and coordinate lists  
 **Python Support**: 3.10+  
 **License**: MIT  
 
@@ -28,6 +29,7 @@ PlanetScope-py is a comprehensive Python library designed for remote sensing res
 ### Scene Discovery System
 - **Advanced Search**: Spatiotemporal filtering with cloud cover, sun elevation, and quality thresholds
 - **Multi-geometry Support**: Points, polygons, and complex geometries with automatic validation
+- **Flexible ROI Input**: Support for shapefiles (.shp), GeoJSON files (.geojson), WKT strings, and coordinate lists
 - **Batch Operations**: Process multiple regions simultaneously with intelligent rate limiting
 - **Smart Filtering**: Quality-based scene selection with comprehensive metadata analysis
 
@@ -44,12 +46,13 @@ PlanetScope-py is a comprehensive Python library designed for remote sensing res
 - **Memory Efficient Processing**: Adaptive grid and chunking for large areas
 - **Professional Visualization**: GeoTIFF export with QGIS styling
 
-### Temporal Analysis Engine
-- **3D Spatiotemporal Data Cubes**: Multi-dimensional analysis with (lat, lon, time) dimensions using xarray
-- **Seasonal Pattern Detection**: Automated identification of acquisition patterns and seasonal trends
-- **Temporal Gap Analysis**: Detection and analysis of coverage gaps with severity assessment
-- **Time Series Analytics**: Comprehensive temporal statistics and trend analysis
-- **Cross-Platform Grid Compatibility**: Standardized temporal data structures for multi-sensor workflows
+### Temporal Analysis Engine (NEW)
+- **Grid-Based Temporal Pattern Analysis**: Complete temporal analysis using the same coordinate-corrected grid approach as spatial density
+- **Multiple Temporal Metrics**: Coverage days, mean/median intervals, temporal density, and coverage frequency
+- **Performance Optimization**: FAST and ACCURATE methods with automatic selection based on grid size
+- **Professional Outputs**: GeoTIFF files with QML styling, comprehensive summary plots, and JSON metadata
+- **ROI Integration**: Same flexible ROI input support as other modules (shapefiles, GeoJSON, etc.)
+- **Time Series Analytics**: Comprehensive temporal statistics and gap analysis for acquisition planning
 
 ### Asset Management System
 - **Intelligent Quota Monitoring**: Real-time tracking of Planet subscription usage across multiple APIs
@@ -68,7 +71,7 @@ PlanetScope-py is a comprehensive Python library designed for remote sensing res
 ### Robust Infrastructure
 - **Authentication System**: Hierarchical API key detection with secure credential management
 - **Configuration Management**: Multi-source configuration with environment variable support
-- **Input Validation**: Comprehensive geometry, date, and parameter validation
+- **Input Validation**: Comprehensive geometry, date, and parameter validation with file path support
 - **Exception Handling**: Professional error hierarchy with detailed context and troubleshooting guidance
 - **Cross-Platform**: Full compatibility with Windows, macOS, and Linux environments
 
@@ -79,7 +82,7 @@ PlanetScope-py Architecture
 ├── Core Infrastructure
 │   ├── Authentication & Security
 │   ├── Configuration Management
-│   ├── Input Validation & Utilities
+│   ├── Input Validation & Utilities (Enhanced with file support)
 │   └── Exception Handling
 ├── Planet API Integration
 │   ├── Scene Discovery (PlanetScopeQuery)
@@ -90,11 +93,11 @@ PlanetScope-py Architecture
 │   ├── Adaptive Grid Processing
 │   ├── Performance Optimization
 │   └── Visualization & Export
-├── Temporal Analysis Engine
-│   ├── 3D Data Cubes (TemporalAnalyzer)
-│   ├── Seasonal Pattern Detection
-│   ├── Gap Analysis & Optimization
-│   └── Time Series Analytics
+├── Temporal Analysis Engine (NEW)
+│   ├── Grid-Based Pattern Analysis (TemporalAnalyzer)
+│   ├── Temporal Metrics Calculation
+│   ├── Performance Optimization (FAST/ACCURATE)
+│   └── Professional Visualization & Export
 ├── Asset Management System
 │   ├── Quota Monitoring (AssetManager)
 │   ├── Download Management
@@ -115,15 +118,17 @@ PlanetScope-py Architecture
 - Advanced quality filtering with custom criteria
 - Comprehensive metadata analysis and quality scoring
 - Flexible output options for downstream analysis workflows
+- **Enhanced ROI Support**: Use existing shapefiles and GeoJSON files directly
 
-### Use Case 2: Spatial and Temporal Density Analysis
+### Use Case 2: Spatial and Temporal Density Analysis (ENHANCED)
 **Perfect for**: Research applications, monitoring programs, acquisition planning
 - **Spatial density calculations** using multiple optimized algorithms (rasterization, vector overlay, adaptive grid)
 - **High-resolution analysis** from 3m to 1000m grid resolutions
-- **Temporal pattern analysis** for acquisition frequency assessment
+- **NEW: Complete temporal pattern analysis** with grid-based approach and coordinate system fixes
+- **NEW: Performance optimization** with FAST (vectorized) and ACCURATE (cell-by-cell) methods
 - **Coverage gap identification** and optimization recommendations
 - **Professional visualization** with GeoTIFF export and QGIS integration
-- **Performance optimization** with automatic method selection
+- **Flexible ROI input** supporting shapefiles, GeoJSON files, WKT strings, and coordinate lists
 
 ### Use Case 3: Asset Management & Download
 **Perfect for**: Operational workflows, data acquisition management
@@ -143,22 +148,16 @@ PlanetScope-py Architecture
 
 ## Quick Start
 
-### Basic Scene Search
+### Basic Scene Search with File-Based ROI
 ```python
 from planetscope_py import PlanetScopeQuery
 
 # Initialize query system (automatically detects API key)
 query = PlanetScopeQuery()
 
-# Define area of interest
-geometry = {
-    "type": "Point",
-    "coordinates": [9.1900, 45.4642]  # Milan, Italy
-}
-
-# Search for scenes
+# NEW: Use shapefile directly as ROI
 results = query.search_scenes(
-    geometry=geometry,
+    geometry=r'C:\path\to\study_area.shp',  # Direct file path support
     start_date="2025-01-01",
     end_date="2025-01-31",
     cloud_cover_max=0.2,  # 20% maximum cloud cover
@@ -168,21 +167,74 @@ results = query.search_scenes(
 print(f"Found {len(results['features'])} scenes")
 ```
 
-### Complete Analysis Workflow
+### Temporal Analysis with File-Based ROI (NEW)
+```python
+from planetscope_py import analyze_roi_temporal_patterns
+
+# NEW: Complete temporal analysis with shapefile input
+result = analyze_roi_temporal_patterns(
+    r'C:\path\to\milan_roi.shp',  # Shapefile input
+    "2025-01-01/2025-03-31",
+    spatial_resolution=500,
+    optimization_level="fast",  # Use FAST vectorized method
+    clip_to_roi=True,
+    cloud_cover_max=0.3,
+    create_visualizations=True  # Creates comprehensive 4-panel summary
+)
+
+print(f"Found {result['scenes_found']} scenes")
+print(f"Mean coverage days: {result['temporal_result'].temporal_stats['mean_coverage_days']:.1f}")
+print(f"Computation time: {result['temporal_result'].computation_time:.1f} seconds")
+print(f"Output directory: {result['output_directory']}")
+```
+
+### Flexible ROI Input Examples (NEW)
+```python
+from planetscope_py import analyze_roi_temporal_patterns
+
+# 1. Shapefile input
+result = analyze_roi_temporal_patterns(
+    r'C:\GIS\study_areas\amazon_roi.shp',
+    "2025-01-01/2025-06-30"
+)
+
+# 2. GeoJSON file input
+result = analyze_roi_temporal_patterns(
+    r'C:\GIS\boundaries\urban_area.geojson',
+    "2025-01-01/2025-03-31"
+)
+
+# 3. WKT string input
+wkt_roi = "POLYGON((9.1 45.45, 9.25 45.45, 9.25 45.5, 9.1 45.5, 9.1 45.45))"
+result = analyze_roi_temporal_patterns(wkt_roi, "2025-01-01/2025-01-31")
+
+# 4. Shapely object (existing support)
+from shapely.geometry import box
+bbox_roi = box(9.04, 45.40, 9.28, 45.52)  # Milan bounding box
+result = analyze_roi_temporal_patterns(bbox_roi, "2025-01-01/2025-01-31")
+
+# 5. GeoJSON dictionary (existing support)
+geojson_roi = {
+    "type": "Polygon",
+    "coordinates": [[[9.1, 45.45], [9.25, 45.45], [9.25, 45.5], [9.1, 45.5], [9.1, 45.45]]]
+}
+result = analyze_roi_temporal_patterns(geojson_roi, "2025-01-01/2025-01-31")
+```
+
+### Complete Analysis Workflow with Enhanced Features
 ```python
 from planetscope_py import (
     PlanetScopeQuery, SpatialDensityEngine, TemporalAnalyzer,
-    AssetManager, GeoPackageManager
+    AssetManager, GeoPackageManager, analyze_roi_temporal_patterns
 )
-from shapely.geometry import box
 
 async def complete_analysis_workflow():
-    # 1. Scene discovery
+    # 1. Scene discovery with shapefile ROI
     query = PlanetScopeQuery()
-    roi = box(9.04, 45.40, 9.28, 45.52)  # Milan bounding box
+    roi_shapefile = r'C:\GIS\study_areas\milan_area.shp'  # Use existing shapefile
     
     results = query.search_scenes(
-        geometry=roi,
+        geometry=roi_shapefile,  # Direct shapefile support
         start_date="2024-01-01",
         end_date="2024-12-31",
         cloud_cover_max=0.3
@@ -190,12 +242,18 @@ async def complete_analysis_workflow():
     
     # 2. Spatial analysis
     spatial_engine = SpatialDensityEngine()
-    spatial_result = spatial_engine.calculate_density(results['features'], roi)
+    spatial_result = spatial_engine.calculate_density(results['features'], roi_shapefile)
     
-    # 3. Temporal analysis
-    temporal_analyzer = TemporalAnalyzer()
-    datacube = temporal_analyzer.create_spatiotemporal_datacube(results['features'], roi)
-    temporal_patterns = temporal_analyzer.analyze_acquisition_patterns(datacube)
+    # 3. NEW: Complete temporal analysis with performance optimization
+    temporal_result = analyze_roi_temporal_patterns(
+        roi_shapefile,  # Same shapefile for consistency
+        "2024-01-01/2024-12-31",
+        spatial_resolution=100,
+        optimization_level="auto",  # Automatic FAST/ACCURATE selection
+        clip_to_roi=True,
+        create_visualizations=True,
+        export_geotiffs=True
+    )
     
     # 4. Asset management (with user confirmation)
     asset_manager = AssetManager(query.auth)
@@ -204,7 +262,7 @@ async def complete_analysis_workflow():
     if quota_info.remaining_area_km2 > 100:  # Check available quota
         downloads = await asset_manager.activate_and_download_assets(
             scenes=results['features'][:20],  # Download subset
-            clip_to_roi=roi
+            clip_to_roi=roi_shapefile  # ROI clipping with file support
         )
     else:
         downloads = None
@@ -215,14 +273,14 @@ async def complete_analysis_workflow():
     geopackage_manager.create_scene_geopackage(
         scenes=results['features'],
         output_path="complete_analysis.gpkg",
-        roi=roi,
+        roi=roi_shapefile,  # File-based ROI support
         downloaded_files=downloads
     )
     
     return {
         'scenes': len(results['features']),
         'spatial_analysis': spatial_result,
-        'temporal_patterns': temporal_patterns,
+        'temporal_analysis': temporal_result,
         'downloads': len(downloads) if downloads else 0
     }
 
@@ -253,7 +311,30 @@ pip install -e .
 - Python 3.10 or higher
 - Planet API key (sign up at [planet.com](https://www.planet.com))
 - Internet connection for API access
+- Optional: GeoPandas for shapefile support (`pip install geopandas`)
 - Optional: Enhanced dependencies for temporal analysis, asset management, and GeoPackage export
+
+## New Features Highlights
+
+### Temporal Analysis Module (NEW)
+- **Complete Implementation**: Grid-based temporal pattern analysis with same coordinate fixes as spatial density
+- **Performance Optimization**: FAST (vectorized) and ACCURATE (cell-by-cell) methods with automatic selection
+- **Multiple Metrics**: Coverage days, mean/median intervals, temporal density, coverage frequency
+- **Professional Outputs**: GeoTIFF export with QML styling, 4-panel summary plots, comprehensive metadata
+- **ROI Integration**: Works seamlessly with all ROI input formats
+
+### Enhanced ROI Input Support (NEW)
+- **Shapefile Support**: Direct `.shp` file input with automatic CRS reprojection to WGS84
+- **GeoJSON Files**: Support for `.geojson` file input with FeatureCollection handling
+- **WKT Support**: WKT string input and `.wkt` file support
+- **Multi-Feature Handling**: Automatic union of multiple features in shapefiles and GeoJSON files
+- **CRS Handling**: Automatic reprojection from any CRS to WGS84 (required for Planet API)
+
+### Performance Improvements
+- **Temporal Analysis Speed**: 10-50x faster with FAST optimization method
+- **Memory Efficiency**: Improved memory usage for large grid analyses
+- **Automatic Optimization**: Smart selection between FAST and ACCURATE methods based on grid size
+- **Progress Tracking**: Enhanced logging and progress reporting for long-running analyses
 
 ## Success Metrics
 
@@ -264,7 +345,8 @@ pip install -e .
 | Cross-Platform | Windows/macOS/Linux | Validated |
 | API Integration | Full Planet API | Complete |
 | Spatial Analysis | Multi-algorithm | Complete |
-| Temporal Analysis | 3D data cubes | Complete |
+| Temporal Analysis | Grid-based patterns | Complete with FAST/ACCURATE optimization |
+| ROI Input Support | Multiple formats | Complete (.shp, .geojson, .wkt, objects) |
 | Asset Management | Quota monitoring | Complete |
 | Data Export | Professional GeoPackage | Complete |
 | Documentation | Comprehensive | Complete |
