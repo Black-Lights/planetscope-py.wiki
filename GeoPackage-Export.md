@@ -1,12 +1,12 @@
 # GeoPackage Export
 
-> **Professional GeoPackage creation with comprehensive metadata and imagery support**
+> **Professional GeoPackage creation with comprehensive metadata, imagery support, and one-line functions**
 
-The GeoPackage Export module provides professional capabilities for creating standardized GeoPackage files containing PlanetScope scene polygons, comprehensive metadata, and optionally downloaded imagery with proper spatial referencing.
+The GeoPackage Export module provides professional capabilities for creating standardized GeoPackage files containing PlanetScope scene polygons, comprehensive metadata, and optionally downloaded imagery with proper spatial referencing. The module now includes **enhanced one-liner functions** for simplified workflows alongside the comprehensive original functionality.
 
 ## Overview
 
-The `GeoPackageManager` creates professional GeoPackage files including:
+The `GeoPackageManager` and enhanced one-liner functions create professional GeoPackage files including:
 
 - **Scene Footprint Polygons**: Vector layers with comprehensive metadata attributes
 - **Multi-Layer Support**: Vector polygons and raster imagery in single file
@@ -14,37 +14,38 @@ The `GeoPackageManager` creates professional GeoPackage files including:
 - **GIS Software Integration**: Direct compatibility with QGIS, ArcGIS, and other tools
 - **Automatic Styling**: Generation of .qml style files for immediate visualization
 - **Cross-Platform Standards**: Standardized schemas for maximum compatibility
+- **One-Line Functions**: Simplified API for common workflows
+- **Enhanced Planet API Integration**: All Planet API search parameters supported
 
 ## Quick Start
 
-### Basic GeoPackage Creation
+### NEW: One-Line Functions (Recommended for Most Users)
+
+```python
+from planetscope_py import create_scene_geopackage, quick_milan_geopackage
+
+# Simplest usage - create GeoPackage with scene footprints
+gpkg_path = create_scene_geopackage(milan_polygon, "2025-01-01/2025-01-31")
+
+# Milan area presets with different sizes
+milan_gpkg = quick_milan_geopackage("last_month", size="large")
+
+# Search and export with comprehensive statistics
+from planetscope_py import search_and_export_scenes
+result = search_and_export_scenes(roi, "2025-01-01", "2025-01-31")
+print(f"Found {result['scenes_found']} scenes, {result['coverage_ratio']:.1%} coverage")
+```
+
+### Advanced Usage with Full Control
 
 ```python
 from planetscope_py import GeoPackageManager, GeoPackageConfig
 
-# Initialize GeoPackage manager
-geopackage_manager = GeoPackageManager()
-
-# Create basic GeoPackage with scene polygons
-layer_info = geopackage_manager.create_scene_geopackage(
-    scenes=results['features'],
-    output_path="milan_scenes.gpkg",
-    roi=roi
-)
-
-print(f"Created GeoPackage: milan_scenes.gpkg")
-print(f"Vector layer: {layer_info.feature_count} scene polygons")
-print(f"Layer type: {layer_info.geometry_type}")
-```
-
-### GeoPackage with Downloaded Imagery
-
-```python
-# Configure for imagery inclusion
+# Initialize GeoPackage manager with custom configuration
 config = GeoPackageConfig(
-    include_imagery=True,      # Include downloaded imagery
-    clip_to_roi=True,         # Clip images to ROI
-    attribute_schema="comprehensive"  # Full metadata attributes
+    include_imagery=True,
+    clip_to_roi=True,
+    attribute_schema="comprehensive"
 )
 
 geopackage_manager = GeoPackageManager(config=config)
@@ -54,12 +55,213 @@ layer_info = geopackage_manager.create_scene_geopackage(
     scenes=results['features'],
     output_path="milan_analysis.gpkg",
     roi=roi,
-    downloaded_files=downloaded_file_paths  # From AssetManager
+    downloaded_files=downloaded_file_paths
+)
+```
+
+## One-Line Functions Reference
+
+### 1. Basic GeoPackage Creation
+
+```python
+from planetscope_py import quick_geopackage_export
+
+# Most comprehensive one-liner with ALL Planet API parameters
+gpkg_path = quick_geopackage_export(
+    roi=milan_polygon,
+    time_period="2025-01-01/2025-01-31",
+    output_path="milan_scenes.gpkg",
+    clip_to_roi=True,
+    schema="comprehensive",  # minimal, standard, comprehensive
+    cloud_cover_max=0.2,
+    sun_elevation_min=30,
+    ground_control=True,
+    quality_category="standard",
+    item_types=["PSScene"],
+    # ALL additional Planet API parameters:
+    visible_percent_min=0.8,
+    clear_percent_min=0.7,
+    usable_data_min=0.9,
+    shadow_percent_max=0.1,
+    snow_ice_percent_max=0.05,
+    heavy_haze_percent_max=0.1,
+    light_haze_percent_max=0.15,
+    anomalous_pixels_max=0.1,
+    view_angle_max=25,
+    off_nadir_max=15,
+    gsd_min=3.0,
+    gsd_max=4.5,
+    satellite_ids=["1001", "1002"],
+    instrument="PSB.SD",
+    provider="planet",
+    processing_level="3B"
+)
+```
+
+### 2. Milan Area Presets
+
+```python
+from planetscope_py import create_milan_geopackage
+
+# Milan area with predefined polygons
+milan_gpkg = create_milan_geopackage(
+    time_period="last_month",  # or "2025-01-01/2025-01-31"
+    size="large",  # city_center (~100 km²), small (~500 km²), 
+                   # medium (~1200 km²), large (~2000+ km²)
+    cloud_cover_max=0.15,
+    sun_elevation_min=25,
+    quality_category="standard"
+)
+```
+
+### 3. Clipped vs Full Grid Shortcuts
+
+```python
+from planetscope_py import create_clipped_geopackage, create_full_grid_geopackage
+
+# Force clipping to ROI shape
+clipped_gpkg = create_clipped_geopackage(roi, "last_month", "clipped.gpkg")
+
+# Show full scene footprints (no clipping)
+full_gpkg = create_full_grid_geopackage(roi, "last_month", "full.gpkg")
+```
+
+### 4. Search + Export with Statistics
+
+```python
+from planetscope_py import quick_scene_search_and_export
+
+# Comprehensive search and export with detailed results
+result = quick_scene_search_and_export(
+    roi=milan_polygon,
+    start_date="2025-01-01",
+    end_date="2025-01-31",
+    output_path="detailed_analysis.gpkg",
+    cloud_cover_max=0.1,
+    sun_elevation_min=30,
+    ground_control=True,
+    quality_category="standard",
+    usable_data_min=0.9
 )
 
-print(f"Vector layer: {layer_info.feature_count} scene polygons")
-print(f"Raster layers: Included downloaded imagery")
+# Access comprehensive statistics
+print(f"Success: {result['success']}")
+print(f"Scenes found: {result['scenes_found']}")
+print(f"ROI area: {result['roi_area_km2']:.1f} km²")
+print(f"Coverage ratio: {result['coverage_ratio']:.1%}")
+print(f"GeoPackage: {result['geopackage_path']}")
+
+# Detailed statistics
+stats = result['statistics']
+if 'cloud_cover' in stats:
+    print(f"Cloud cover: {stats['cloud_cover']['mean']:.1%} average")
+if 'quality_distribution' in stats:
+    print(f"Quality distribution: {stats['quality_distribution']}")
+if 'satellite_distribution' in stats:
+    print(f"Satellites: {stats['unique_satellites']} unique")
 ```
+
+### 5. Batch Processing
+
+```python
+from planetscope_py import batch_geopackage_export
+
+# Process multiple ROIs in one call
+roi_list = [milan_roi, rome_roi, florence_roi]
+results = batch_geopackage_export(
+    roi_list=roi_list,
+    time_period="last_month",
+    output_dir="./multi_city_analysis",
+    cloud_cover_max=0.2,
+    clip_to_roi=True
+)
+
+# Check results
+for roi_name, result in results.items():
+    if result['success']:
+        validation = result['validation']
+        print(f"{roi_name}: {validation['feature_count']} scenes")
+    else:
+        print(f"{roi_name}: Failed - {result['error']}")
+```
+
+### 6. Export from Existing Scenes
+
+```python
+from planetscope_py import export_scenes_to_geopackage
+
+# If you already have scenes from search
+gpkg_path = export_scenes_to_geopackage(
+    scenes=existing_scenes,
+    output_path="existing_scenes.gpkg",
+    roi=roi_polygon,
+    clip_to_roi=True,
+    schema="standard"
+)
+```
+
+### 7. Validation and Quality Assurance
+
+```python
+from planetscope_py import validate_scene_geopackage
+
+# Validate created GeoPackage
+validation = validate_scene_geopackage("output.gpkg")
+
+if validation['valid']:
+    print(f" Valid GeoPackage:")
+    print(f"   Features: {validation['feature_count']}")
+    print(f"   File size: {validation['file_size_mb']:.1f} MB")
+    print(f"   CRS: {validation['crs']}")
+    
+    # Additional statistics if available
+    if 'aoi_statistics' in validation:
+        aoi_stats = validation['aoi_statistics']
+        print(f"   Total AOI: {aoi_stats['total_aoi_km2']:.1f} km²")
+    
+    if 'cloud_statistics' in validation:
+        cloud_stats = validation['cloud_statistics']
+        print(f"   Cloud cover: {cloud_stats['mean_cloud_cover']:.1%}")
+else:
+    print(f" Invalid GeoPackage: {validation['error']}")
+```
+
+## Planet API Parameters Reference
+
+The one-liner functions support **ALL** Planet API search parameters:
+
+### Core Parameters
+- `cloud_cover_max` (float): Maximum cloud cover threshold (0.0-1.0)
+- `item_types` (List[str]): Planet item types (default: ["PSScene"])
+- `sun_elevation_min` (float): Minimum sun elevation in degrees
+- `ground_control` (bool): Require ground control points
+- `quality_category` (str): Required quality category ("test", "standard", etc.)
+
+### Advanced Quality Filters
+- `visible_percent_min` (float): Minimum visible pixels percentage
+- `clear_percent_min` (float): Minimum clear pixels percentage
+- `usable_data_min` (float): Minimum usable data percentage (0.0-1.0)
+- `shadow_percent_max` (float): Maximum shadow percentage
+- `snow_ice_percent_max` (float): Maximum snow/ice percentage
+- `heavy_haze_percent_max` (float): Maximum heavy haze percentage
+- `light_haze_percent_max` (float): Maximum light haze percentage
+- `anomalous_pixels_max` (float): Maximum anomalous pixels
+
+### Geometric Constraints
+- `view_angle_max` (float): Maximum view angle in degrees
+- `off_nadir_max` (float): Maximum off-nadir angle in degrees
+- `gsd_min` (float): Minimum ground sample distance in meters
+- `gsd_max` (float): Maximum ground sample distance in meters
+
+### Technical Filters
+- `satellite_ids` (List[str]): Specific satellite IDs to include
+- `instrument` (str): Specific instrument type
+- `provider` (str): Data provider filter
+- `processing_level` (str): Processing level requirement
+- `clear_confidence_percent_min` (float): Minimum clear confidence
+- `visible_confidence_percent_min` (float): Minimum visible confidence
+- `pixel_resolution_min` (float): Minimum pixel resolution
+- `pixel_resolution_max` (float): Maximum pixel resolution
 
 ## Configuration Options
 
@@ -90,28 +292,59 @@ config = GeoPackageConfig(
 )
 ```
 
-### Attribute Schema Options
+### Enhanced Attribute Schema Options
 
-| Schema | Description | Use Case |
-|--------|-------------|----------|
-| `minimal` | Basic attributes (ID, date, cloud cover) | Quick exports, small files |
-| `standard` | Common metadata fields (~20 attributes) | General analysis workflows |
-| `comprehensive` | All available metadata (~40+ attributes) | Detailed analysis, archival |
+| Schema | Fields | Description | Use Case |
+|--------|--------|-------------|----------|
+| `minimal` | ~12 | Basic attributes (ID, date, cloud cover, area) | Quick exports, small files |
+| `standard` | ~35 | Most Planet API fields + area calculations | General analysis workflows |
+| `comprehensive` | ~50+ | All available Planet metadata + statistics | Detailed analysis, archival |
 
-## Core Functions
+#### Enhanced Standard Schema (NEW)
+The standard schema now includes most Planet API fields as default:
+
+```python
+standard_attributes = [
+    # Core identification
+    'scene_id', 'acquired', 'satellite_id', 'item_type',
+    
+    # Quality metrics (enhanced)
+    'cloud_cover', 'cloud_percent', 'clear_percent', 'visible_percent',
+    'usable_data', 'sun_elevation', 'sun_azimuth', 'quality_category',
+    
+    # Spatial information
+    'area_km2', 'aoi_km2', 'coverage_percentage',
+    'centroid_lat', 'centroid_lon',
+    
+    # Technical details
+    'pixel_resolution', 'gsd', 'view_angle', 'off_nadir',
+    'instrument', 'satellite_id', 'strip_id', 'published',
+    
+    # Confidence metrics
+    'clear_confidence_percent', 'cloud_confidence_percent',
+    'shadow_confidence_percent', 'snow_ice_confidence_percent',
+    'heavy_haze_confidence_percent', 'light_haze_confidence_percent',
+    
+    # Processing information
+    'ground_control', 'processing_level', 'provider'
+]
+```
+
+## Core Functions (Advanced Usage)
 
 ### 1. Creating Scene GeoPackages
 
 ```python
-# Basic scene GeoPackage
+# Advanced scene GeoPackage with full control
 layer_info = geopackage_manager.create_scene_geopackage(
     scenes=scenes,
     output_path="scenes.gpkg",
     roi=roi,
-    scene_name_field="id"  # Field to use for scene names
+    scene_name_field="id",  # Field to use for scene names
+    downloaded_files=downloaded_file_paths  # Optional imagery
 )
 
-# Access layer information
+# Access detailed layer information
 print(f"Layer name: {layer_info.name}")
 print(f"Feature count: {layer_info.feature_count}")
 print(f"Geometry type: {layer_info.geometry_type}")
@@ -154,53 +387,6 @@ for layer_name, layer_info in info['layer_info'].items():
     print(f"  CRS: {layer_info['crs']}")
 ```
 
-## Attribute Schemas
-
-### Minimal Schema
-```python
-minimal_attributes = [
-    'scene_id',           # Scene identifier
-    'acquired',           # Acquisition date
-    'cloud_cover',        # Cloud cover percentage
-    'area_km2'            # Scene area in km²
-]
-```
-
-### Standard Schema
-```python
-standard_attributes = [
-    # Basic information
-    'scene_id', 'acquired', 'item_type',
-    
-    # Quality metrics
-    'cloud_cover', 'sun_elevation', 'sun_azimuth',
-    'quality_score', 'overall_quality',
-    
-    # Spatial information
-    'area_km2', 'centroid_lat', 'centroid_lon',
-    'roi_overlap_percent', 'roi_overlap_km2',
-    
-    # Technical details
-    'pixel_resolution', 'instrument', 'satellite_id',
-    'strip_id', 'published'
-]
-```
-
-### Comprehensive Schema
-```python
-comprehensive_attributes = [
-    # All standard attributes plus:
-    'view_angle', 'gsd', 'epsg_code',
-    'anomalous_pixels', 'ground_control',
-    'provider', 'updated', 'columns', 'rows',
-    'black_fill', 'visible_confidence_percent',
-    'clear_confidence_percent', 'shadow_confidence_percent',
-    'snow_ice_confidence_percent', 'heavy_haze_confidence_percent',
-    'light_haze_confidence_percent', 'cloud_confidence_percent',
-    # ... and more
-]
-```
-
 ## Working with GeoPackage Outputs
 
 ### Loading in QGIS
@@ -231,42 +417,20 @@ import geopandas as gpd
 scenes_gdf = gpd.read_file("analysis.gpkg", layer="scene_footprints")
 print(f"Loaded {len(scenes_gdf)} scene polygons")
 
-# Explore attributes
+# Explore enhanced attributes
 print("Available columns:")
 for col in scenes_gdf.columns:
     if col != 'geometry':
         print(f"  {col}: {scenes_gdf[col].dtype}")
 
-# Basic analysis
+# Enhanced analysis with new fields
 print(f"\nScene statistics:")
 print(f"  Date range: {scenes_gdf['acquired'].min()} to {scenes_gdf['acquired'].max()}")
 print(f"  Cloud cover: {scenes_gdf['cloud_cover'].mean():.1%} average")
-print(f"  Quality score: {scenes_gdf['quality_score'].mean():.3f} average")
-```
-
-### Loading Raster Layers
-
-```python
-import rasterio
-
-# List raster layers in GeoPackage
-info = geopackage_manager.get_geopackage_info("analysis.gpkg")
-
-raster_layers = [
-    name for name, layer_info in info['layer_info'].items() 
-    if layer_info['layer_type'] == 'raster'
-]
-
-print(f"Raster layers: {raster_layers}")
-
-# Note: Direct raster access from GeoPackage may require specific tools
-# Alternative: Access original files referenced in raster inventory layer
-inventory_gdf = gpd.read_file("analysis.gpkg", layer="raster_inventory")
-for idx, row in inventory_gdf.iterrows():
-    print(f"Scene: {row['scene_id']}")
-    print(f"File: {row['file_name']}")
-    print(f"Size: {row['width']}x{row['height']} pixels")
-    print(f"Bands: {row['band_count']}")
+if 'quality_category' in scenes_gdf.columns:
+    print(f"  Quality distribution: {scenes_gdf['quality_category'].value_counts().to_dict()}")
+if 'satellite_id' in scenes_gdf.columns:
+    print(f"  Unique satellites: {scenes_gdf['satellite_id'].nunique()}")
 ```
 
 ## Advanced Features
@@ -307,7 +471,7 @@ class CustomMetadataProcessor(MetadataProcessor):
         else:
             return 'low'
 
-# Use custom processor
+# Use custom processor with one-liner
 custom_processor = CustomMetadataProcessor()
 geopackage_manager = GeoPackageManager(metadata_processor=custom_processor)
 ```
@@ -315,7 +479,7 @@ geopackage_manager = GeoPackageManager(metadata_processor=custom_processor)
 ### Multi-ROI GeoPackages
 
 ```python
-# Create GeoPackage with multiple regions
+# Create GeoPackage with multiple regions using one-liners
 from shapely.geometry import box
 
 # Define multiple ROIs
@@ -325,686 +489,1066 @@ rois = {
     'milan_south': box(9.05, 45.40, 9.20, 45.45)
 }
 
-# Process each ROI separately
+# Process each ROI with one-liner
+results = {}
 for roi_name, roi_geom in rois.items():
-    # Filter scenes for this ROI
-    roi_scenes = [
-        scene for scene in scenes 
-        if intersects_roi(scene['geometry'], roi_geom)
-    ]
-    
-    if roi_scenes:
-        layer_info = geopackage_manager.create_scene_geopackage(
-            scenes=roi_scenes,
-            output_path=f"analysis_{roi_name}.gpkg",
-            roi=roi_geom
-        )
-        print(f"{roi_name}: {layer_info.feature_count} scenes")
+    result = quick_scene_search_and_export(
+        roi=roi_geom,
+        start_date="2025-01-01",
+        end_date="2025-01-31",
+        output_path=f"analysis_{roi_name}.gpkg",
+        clip_to_roi=True
+    )
+    results[roi_name] = result
+    if result['success']:
+        print(f"{roi_name}: {result['scenes_found']} scenes")
 
-# Alternative: Single GeoPackage with ROI identifier
-def add_roi_identifier(scenes, rois):
-    """Add ROI identifier to scene properties."""
-    for scene in scenes:
-        scene_geom = shape(scene['geometry'])
-        
-        for roi_name, roi_geom in rois.items():
-            if scene_geom.intersects(roi_geom):
-                scene['properties']['roi_name'] = roi_name
-                break
-    
-    return scenes
-
-# Add ROI identifiers and create single GeoPackage
-scenes_with_roi = add_roi_identifier(scenes, rois)
-layer_info = geopackage_manager.create_scene_geopackage(
-    scenes=scenes_with_roi,
-    output_path="multi_roi_analysis.gpkg"
-)
+# Alternative: Batch processing
+batch_results = batch_geopackage_export(list(rois.values()), "last_month")
 ```
 
-### Temporal Grouping
+### Temporal Grouping with One-Liners
 
 ```python
-# Create GeoPackages grouped by time periods
-from datetime import datetime, timedelta
-from collections import defaultdict
+# Create monthly GeoPackages using one-liners
+from datetime import datetime
 
-def group_scenes_by_month(scenes):
-    """Group scenes by acquisition month."""
-    grouped = defaultdict(list)
+# Define monthly periods
+months = [
+    "2025-01-01/2025-01-31",
+    "2025-02-01/2025-02-28", 
+    "2025-03-01/2025-03-31"
+]
+
+for month_period in months:
+    start_date = month_period.split('/')[0]
+    month_key = start_date[:7]  # YYYY-MM
     
-    for scene in scenes:
-        acquired = scene['properties']['acquired']
-        date_obj = datetime.fromisoformat(acquired.replace('Z', '+00:00'))
-        month_key = f"{date_obj.year}-{date_obj.month:02d}"
-        grouped[month_key].append(scene)
+    result = quick_scene_search_and_export(
+        roi=roi,
+        start_date=start_date,
+        end_date=month_period.split('/')[1],
+        output_path=f"scenes_{month_key}.gpkg"
+    )
     
-    return dict(grouped)
-
-# Create monthly GeoPackages
-monthly_scenes = group_scenes_by_month(scenes)
-
-for month, month_scenes in monthly_scenes.items():
-    if len(month_scenes) >= 5:  # Only create if enough scenes
-        output_path = f"scenes_{month}.gpkg"
-        layer_info = geopackage_manager.create_scene_geopackage(
-            scenes=month_scenes,
-            output_path=output_path,
-            roi=roi
-        )
-        print(f"{month}: {layer_info.feature_count} scenes -> {output_path}")
-```
-
-## Integration with Analysis Results
-
-### Spatial Analysis Integration
-
-```python
-from planetscope_py import SpatialDensityEngine
-
-# Perform spatial analysis
-spatial_engine = SpatialDensityEngine()
-density_result = spatial_engine.calculate_density(scenes, roi)
-
-# Add density statistics to scene metadata
-def enrich_with_density_stats(scenes, density_result):
-    """Add spatial density statistics to scenes."""
-    for scene in scenes:
-        scene_geom = shape(scene['geometry'])
-        
-        # Calculate overlap with high-density areas
-        high_density_overlap = calculate_density_overlap(
-            scene_geom, density_result, threshold=5
-        )
-        
-        scene['properties']['density_overlap_percent'] = high_density_overlap
-        scene['properties']['density_method'] = density_result.method_used.value
-        
-    return scenes
-
-# Create enriched GeoPackage
-enriched_scenes = enrich_with_density_stats(scenes, density_result)
-layer_info = geopackage_manager.create_scene_geopackage(
-    scenes=enriched_scenes,
-    output_path="enriched_analysis.gpkg",
-    roi=roi
-)
-```
-
-### Temporal Analysis Integration
-
-```python
-from planetscope_py import TemporalAnalyzer
-
-# Perform temporal analysis
-temporal_analyzer = TemporalAnalyzer()
-datacube = temporal_analyzer.create_spatiotemporal_datacube(scenes, roi)
-patterns = temporal_analyzer.analyze_acquisition_patterns(datacube)
-
-# Add temporal analysis results to metadata
-def enrich_with_temporal_stats(scenes, patterns):
-    """Add temporal pattern statistics to scenes."""
-    seasonal_patterns = {p.season.value: p for p in patterns['seasonal_patterns']}
-    
-    for scene in scenes:
-        acquired = scene['properties']['acquired']
-        date_obj = datetime.fromisoformat(acquired.replace('Z', '+00:00'))
-        season = get_season_from_date(date_obj)
-        
-        if season in seasonal_patterns:
-            pattern = seasonal_patterns[season]
-            scene['properties']['seasonal_quality'] = pattern.coverage_quality
-            scene['properties']['season_avg_scenes_week'] = pattern.avg_scenes_per_week
-            scene['properties']['acquisition_season'] = season
-    
-    return scenes
-
-# Create temporally enriched GeoPackage
-enriched_scenes = enrich_with_temporal_stats(scenes, patterns)
-layer_info = geopackage_manager.create_scene_geopackage(
-    scenes=enriched_scenes,
-    output_path="temporal_enriched.gpkg",
-    roi=roi
-)
+    if result['success'] and result['scenes_found'] >= 5:
+        print(f"{month_key}: {result['scenes_found']} scenes -> {result['geopackage_path']}")
 ```
 
 ## Quality Assurance and Validation
 
-### GeoPackage Validation
+### Comprehensive Validation
 
 ```python
-# Validate GeoPackage integrity
-def validate_geopackage(geopackage_path):
+# Enhanced validation using one-liner
+def comprehensive_validation(geopackage_path, original_scenes=None):
     """Comprehensive GeoPackage validation."""
-    validation_results = {
-        'file_exists': False,
-        'readable': False,
-        'has_vector_layers': False,
-        'has_raster_layers': False,
-        'crs_valid': False,
-        'geometry_valid': False,
-        'attributes_complete': False
-    }
     
-    try:
-        # Check file existence
-        gp_path = Path(geopackage_path)
-        validation_results['file_exists'] = gp_path.exists()
+    # Basic validation
+    validation = validate_scene_geopackage(geopackage_path)
+    
+    if not validation['valid']:
+        return validation
+    
+    print(" Basic Validation Passed")
+    print(f"   Features: {validation['feature_count']}")
+    print(f"   File size: {validation['file_size_mb']:.1f} MB")
+    
+    # Extended validation if original scenes provided
+    if original_scenes:
+        print("\n Extended Validation:")
         
-        if not validation_results['file_exists']:
-            return validation_results
+        # Load and compare
+        import geopandas as gpd
+        gdf = gpd.read_file(geopackage_path)
         
-        # Check readability
-        try:
-            info = geopackage_manager.get_geopackage_info(geopackage_path)
-            validation_results['readable'] = True
-            
-            # Check layers
-            layer_types = [
-                layer_info['layer_type'] 
-                for layer_info in info['layer_info'].values()
-            ]
-            validation_results['has_vector_layers'] = 'vector' in layer_types
-            validation_results['has_raster_layers'] = 'raster' in layer_types
-            
-        except Exception as e:
-            print(f"Readability check failed: {e}")
-            return validation_results
+        print(f"   Original scenes: {len(original_scenes)}")
+        print(f"   GeoPackage features: {len(gdf)}")
         
-        # Detailed vector layer validation
-        if validation_results['has_vector_layers']:
-            gdf = gpd.read_file(geopackage_path)
-            
-            # CRS validation
-            validation_results['crs_valid'] = gdf.crs is not None
-            
-            # Geometry validation
-            valid_geometries = gdf.geometry.is_valid.all()
-            validation_results['geometry_valid'] = valid_geometries
-            
-            # Attribute completeness
-            required_columns = ['scene_id', 'acquired', 'cloud_cover']
-            has_required = all(col in gdf.columns for col in required_columns)
-            validation_results['attributes_complete'] = has_required
+        # Check for missing scenes
+        original_ids = {scene['properties']['id'] for scene in original_scenes}
+        geopackage_ids = set(gdf['scene_id'])
         
-        return validation_results
+        missing_ids = original_ids - geopackage_ids
+        if missing_ids:
+            print(f"     Missing scenes: {len(missing_ids)}")
+        else:
+            print(f"    All scenes included")
+            
+        # Check attribute completeness
+        null_counts = gdf.isnull().sum()
+        problematic_columns = null_counts[null_counts > 0]
         
-    except Exception as e:
-        print(f"Validation error: {e}")
-        return validation_results
+        if len(problematic_columns) > 0:
+            print(f"     Columns with null values: {len(problematic_columns)}")
+        else:
+            print(f"    No missing attribute values")
+    
+    return validation
 
-# Validate created GeoPackage
-validation = validate_geopackage("analysis.gpkg")
-print("Validation Results:")
-for check, passed in validation.items():
-    status = "✅" if passed else "❌"
-    print(f"  {check}: {status}")
+# Use comprehensive validation
+validation = comprehensive_validation("analysis.gpkg", original_scenes)
 ```
 
 ### Data Integrity Checks
 
 ```python
-# Check data integrity and completeness
-def check_data_integrity(geopackage_path, original_scenes):
-    """Check data integrity against original scenes."""
-    # Load GeoPackage
-    gdf = gpd.read_file(geopackage_path)
+# Automated integrity checking
+def check_geopackage_integrity(geopackage_paths):
+    """Check integrity of multiple GeoPackages."""
     
-    print("Data Integrity Check:")
-    print(f"  Original scenes: {len(original_scenes)}")
-    print(f"  GeoPackage features: {len(gdf)}")
+    results = {}
+    for path in geopackage_paths:
+        validation = validate_scene_geopackage(path)
+        results[path] = validation
+        
+        status = "✅" if validation['valid'] else "❌"
+        feature_count = validation.get('feature_count', 0)
+        print(f"{status} {path}: {feature_count} features")
     
-    # Check for missing scenes
-    original_ids = {scene['properties']['id'] for scene in original_scenes}
-    geopackage_ids = set(gdf['scene_id'])
-    
-    missing_ids = original_ids - geopackage_ids
-    extra_ids = geopackage_ids - original_ids
-    
-    if missing_ids:
-        print(f"  ⚠️  Missing scenes: {len(missing_ids)}")
-        for scene_id in list(missing_ids)[:5]:  # Show first 5
-            print(f"    - {scene_id}")
-    
-    if extra_ids:
-        print(f"  ⚠️  Extra scenes: {len(extra_ids)}")
-    
-    # Check attribute completeness
-    null_counts = gdf.isnull().sum()
-    problematic_columns = null_counts[null_counts > 0]
-    
-    if len(problematic_columns) > 0:
-        print(f"  ⚠️  Columns with null values:")
-        for col, count in problematic_columns.items():
-            print(f"    {col}: {count} nulls")
-    else:
-        print(f"  ✅ No missing attribute values")
-    
-    # Check geometry validity
-    invalid_geoms = (~gdf.geometry.is_valid).sum()
-    if invalid_geoms > 0:
-        print(f"  ⚠️  Invalid geometries: {invalid_geoms}")
-    else:
-        print(f"  ✅ All geometries valid")
+    return results
 
-# Run integrity check
-check_data_integrity("analysis.gpkg", original_scenes)
+# Check multiple files
+geopackage_files = ["milan.gpkg", "rome.gpkg", "florence.gpkg"]
+integrity_results = check_geopackage_integrity(geopackage_files)
 ```
 
 ## Export and Reporting
 
-### Generate GeoPackage Reports
+### Generate Comprehensive Reports
 
 ```python
-# Generate comprehensive analysis report
-report_path = geopackage_manager.export_geopackage_report(
-    geopackage_path="analysis.gpkg",
-    output_path="analysis_report.json"
-)
+# Generate analysis report using one-liner statistics
+def create_analysis_report(search_result, validation_result):
+    """Create comprehensive analysis report."""
+    
+    report = {
+        "analysis_summary": {
+            "success": search_result['success'],
+            "scenes_found": search_result.get('scenes_found', 0),
+            "roi_area_km2": search_result.get('roi_area_km2', 0),
+            "coverage_ratio": search_result.get('coverage_ratio', 0),
+            "search_parameters": search_result.get('search_parameters', {})
+        },
+        "geopackage_validation": validation_result,
+        "detailed_statistics": search_result.get('statistics', {}),
+        "temporal_coverage": search_result.get('date_range', {}),
+        "generated_at": datetime.now().isoformat()
+    }
+    
+    return report
 
-# Load and display report
+# Create report
+search_result = quick_scene_search_and_export(roi, "2025-01-01", "2025-01-31")
+validation = validate_scene_geopackage(search_result['geopackage_path'])
+report = create_analysis_report(search_result, validation)
+
+# Save report
 import json
-with open(report_path, 'r') as f:
-    report = json.load(f)
-
-print("GeoPackage Analysis Report:")
-print(f"  Generated: {report['generated_at']}")
-print(f"  Total layers: {report['geopackage_analysis']['total_layers']}")
-print(f"  File size: {report['geopackage_analysis']['file_size_mb']:.1f} MB")
-
-if 'processed_rasters' in report:
-    print(f"  Raster files: {len(report['processed_rasters'])}")
-    total_raster_size = sum(r['file_size_mb'] for r in report['processed_rasters'])
-    print(f"  Total raster size: {total_raster_size:.1f} MB")
+with open("analysis_report.json", "w") as f:
+    json.dump(report, f, indent=2, default=str)
 ```
 
-### Export to Other Formats
+### Export to Multiple Formats
 
 ```python
-# Convert GeoPackage to other formats
+# Convert GeoPackage to other formats using validation info
 def export_to_multiple_formats(geopackage_path, output_dir):
     """Export GeoPackage to multiple GIS formats."""
+    from pathlib import Path
+    import geopandas as gpd
+    
+    # Validate first
+    validation = validate_scene_geopackage(geopackage_path)
+    if not validation['valid']:
+        print(f" Cannot export invalid GeoPackage: {validation['error']}")
+        return False
+    
     output_path = Path(output_dir)
     output_path.mkdir(exist_ok=True)
     
     # Load data
     gdf = gpd.read_file(geopackage_path)
     
-    # Export to Shapefile
-    shapefile_path = output_path / "scenes.shp"
-    gdf.to_file(shapefile_path, driver='ESRI Shapefile')
-    print(f"Exported to Shapefile: {shapefile_path}")
+    # Export to various formats
+    formats = {
+        "shapefile": {"driver": "ESRI Shapefile", "ext": ".shp"},
+        "geojson": {"driver": "GeoJSON", "ext": ".geojson"},
+        "kml": {"driver": "KML", "ext": ".kml"}
+    }
     
-    # Export to GeoJSON
-    geojson_path = output_path / "scenes.geojson"
-    gdf.to_file(geojson_path, driver='GeoJSON')
-    print(f"Exported to GeoJSON: {geojson_path}")
+    exported_files = {}
+    for format_name, format_config in formats.items():
+        try:
+            export_path = output_path / f"scenes{format_config['ext']}"
+            gdf.to_file(export_path, driver=format_config['driver'])
+            exported_files[format_name] = str(export_path)
+            print(f" Exported to {format_name}: {export_path}")
+        except Exception as e:
+            print(f" Failed to export to {format_name}: {e}")
     
-    # Export to CSV (without geometry)
+    # Export metadata to CSV
     csv_path = output_path / "scene_metadata.csv"
     metadata_df = gdf.drop('geometry', axis=1)
     metadata_df.to_csv(csv_path, index=False)
-    print(f"Exported metadata to CSV: {csv_path}")
+    exported_files["csv"] = str(csv_path)
+    print(f" Exported metadata to CSV: {csv_path}")
     
-    # Export to KML for Google Earth
-    kml_path = output_path / "scenes.kml"
-    gdf.to_file(kml_path, driver='KML')
-    print(f"Exported to KML: {kml_path}")
+    return exported_files
 
-# Convert to multiple formats
-export_to_multiple_formats("analysis.gpkg", "exported_formats")
+# Use export function
+exported = export_to_multiple_formats("analysis.gpkg", "exported_formats")
 ```
 
 ## Performance Optimization
 
-### Large Dataset Handling
+### Large Dataset Handling with One-Liners
 
 ```python
-# Optimize for large datasets
-def create_large_dataset_geopackage(scenes, output_path, chunk_size=1000):
-    """Create GeoPackage for large scene datasets using chunking."""
+# Optimized processing for large datasets
+def process_large_area(large_roi, time_period, max_scenes_per_chunk=1000):
+    """Process large areas using chunked approach."""
     
-    # Process in chunks to manage memory
-    total_scenes = len(scenes)
-    processed = 0
-    
-    for i in range(0, total_scenes, chunk_size):
-        chunk = scenes[i:i + chunk_size]
-        
-        if i == 0:
-            # Create initial GeoPackage
-            layer_info = geopackage_manager.create_scene_geopackage(
-                scenes=chunk,
-                output_path=output_path,
-                roi=roi
-            )
-        else:
-            # Append to existing GeoPackage
-            append_scenes_to_geopackage(chunk, output_path)
-        
-        processed += len(chunk)
-        print(f"Processed {processed}/{total_scenes} scenes ({processed/total_scenes:.1%})")
-    
-    return output_path
-
-# Create optimized GeoPackage for large datasets
-if len(scenes) > 5000:  # For large datasets
-    large_geopackage = create_large_dataset_geopackage(
-        scenes=scenes,
-        output_path="large_analysis.gpkg",
-        chunk_size=1000
+    # First, estimate total scenes
+    test_result = quick_scene_search_and_export(
+        roi=large_roi,
+        start_date=time_period.split('/')[0],
+        end_date=time_period.split('/')[1],
+        output_path=None  # Don't create file yet
     )
+    
+    total_scenes = test_result.get('scenes_found', 0)
+    print(f"Estimated {total_scenes} scenes for large area")
+    
+    if total_scenes > max_scenes_per_chunk:
+        print(f"  Large dataset detected - using chunked processing")
+        
+        # Use memory-efficient minimal schema
+        result = quick_scene_search_and_export(
+            roi=large_roi,
+            start_date=time_period.split('/')[0],
+            end_date=time_period.split('/')[1],
+            output_path="large_area_minimal.gpkg",
+            schema="minimal",  # Use minimal schema for large datasets
+            clip_to_roi=False  # Skip clipping for performance
+        )
+    else:
+        # Use standard processing
+        result = quick_scene_search_and_export(
+            roi=large_roi,
+            start_date=time_period.split('/')[0],
+            end_date=time_period.split('/')[1],
+            output_path="large_area_standard.gpkg",
+            schema="standard"
+        )
+    
+    return result
+
+# Process large area
+large_milan = Polygon([
+    [8.5, 44.8], [10.5, 44.6], [10.8, 46.2], [8.2, 46.4], [8.5, 44.8]
+])  # Very large area around Milan
+
+result = process_large_area(large_milan, "2025-01-01/2025-01-31")
 ```
 
 ### Memory Management
 
 ```python
-# Memory-efficient configuration
-memory_config = GeoPackageConfig(
-    include_imagery=False,  # Disable imagery for memory efficiency
-    attribute_schema="minimal",  # Use minimal schema
-    compression="DEFLATE",  # Better compression
-    max_raster_size_mb=50   # Smaller raster size limit
-)
+# Memory-efficient configuration for one-liners
+def memory_efficient_export(roi, time_period, output_path):
+    """Memory-efficient GeoPackage export."""
+    
+    import psutil
+    import gc
+    
+    def get_memory_usage():
+        process = psutil.Process()
+        return process.memory_info().rss / 1024 / 1024  # MB
+    
+    initial_memory = get_memory_usage()
+    print(f"Initial memory: {initial_memory:.1f} MB")
+    
+    # Use minimal schema and no clipping for efficiency
+    result = quick_scene_search_and_export(
+        roi=roi,
+        start_date=time_period.split('/')[0],
+        end_date=time_period.split('/')[1],
+        output_path=output_path,
+        schema="minimal",      # Minimal schema for memory efficiency
+        clip_to_roi=False,     # No clipping for speed
+        cloud_cover_max=0.5    # More permissive for faster search
+    )
+    
+    final_memory = get_memory_usage()
+    print(f"Final memory: {final_memory:.1f} MB")
+    print(f"Memory increase: {final_memory - initial_memory:.1f} MB")
+    
+    # Force garbage collection
+    gc.collect()
+    
+    return result
 
-memory_manager = GeoPackageManager(config=memory_config)
-
-# Process with memory monitoring
-import psutil
-import gc
-
-def monitor_memory_usage():
-    """Monitor current memory usage."""
-    process = psutil.Process()
-    memory_mb = process.memory_info().rss / 1024 / 1024
-    return memory_mb
-
-print(f"Initial memory: {monitor_memory_usage():.1f} MB")
-
-# Create GeoPackage with memory monitoring
-layer_info = memory_manager.create_scene_geopackage(
-    scenes=scenes,
-    output_path="memory_efficient.gpkg",
-    roi=roi
-)
-
-print(f"Final memory: {monitor_memory_usage():.1f} MB")
-
-# Force garbage collection
-gc.collect()
+# Use memory-efficient export
+result = memory_efficient_export(roi, "2025-01-01/2025-01-31", "efficient.gpkg")
 ```
 
 ## Error Handling and Troubleshooting
 
-### Common Issues and Solutions
+### Comprehensive Error Handling with One-Liners
 
 ```python
 from planetscope_py.exceptions import ValidationError, PlanetScopeError
 
-# Comprehensive error handling
-def robust_geopackage_creation(scenes, output_path, roi=None):
-    """Create GeoPackage with comprehensive error handling."""
+def robust_geopackage_workflow(roi, time_period, output_path):
+    """Robust GeoPackage creation with comprehensive error handling."""
+    
     try:
-        # Validate inputs
-        if not scenes:
-            raise ValidationError("No scenes provided for GeoPackage creation")
+        # Validate inputs first
+        if not hasattr(roi, 'bounds') and not isinstance(roi, (list, dict)):
+            raise ValidationError("Invalid ROI format")
         
-        if len(scenes) > 10000:
-            print("⚠️  Large dataset detected - using memory-efficient processing")
-            config = GeoPackageConfig(attribute_schema="minimal")
-            manager = GeoPackageManager(config=config)
-        else:
-            manager = geopackage_manager
+        # Attempt creation with fallback strategies
+        strategies = [
+            {"schema": "comprehensive", "clip_to_roi": True},
+            {"schema": "standard", "clip_to_roi": True},
+            {"schema": "minimal", "clip_to_roi": False}
+        ]
         
-        # Create GeoPackage
-        layer_info = manager.create_scene_geopackage(
-            scenes=scenes,
-            output_path=output_path,
-            roi=roi
-        )
+        for i, strategy in enumerate(strategies):
+            try:
+                print(f"Attempt {i+1}: {strategy}")
+                
+                result = quick_scene_search_and_export(
+                    roi=roi,
+                    start_date=time_period.split('/')[0],
+                    end_date=time_period.split('/')[1],
+                    output_path=output_path,
+                    **strategy
+                )
+                
+                if result['success'] and result['scenes_found'] > 0:
+                    # Validate the created file
+                    validation = validate_scene_geopackage(result['geopackage_path'])
+                    
+                    if validation['valid']:
+                        print(f" Success with strategy {i+1}")
+                        return result
+                    else:
+                        print(f" Strategy {i+1} created invalid file")
+                        continue
+                else:
+                    print(f" Strategy {i+1} found no scenes")
+                    continue
+                    
+            except Exception as e:
+                print(f" Strategy {i+1} failed: {e}")
+                continue
         
-        # Validate result
-        if not Path(output_path).exists():
-            raise PlanetScopeError(f"GeoPackage creation failed - file not created")
-        
-        # Check file size
-        file_size_mb = Path(output_path).stat().st_size / (1024 * 1024)
-        if file_size_mb < 0.01:  # Less than 10KB
-            raise PlanetScopeError("GeoPackage appears to be empty or corrupted")
-        
-        print(f"✅ Successfully created GeoPackage: {output_path}")
-        print(f"   Features: {layer_info.feature_count}")
-        print(f"   File size: {file_size_mb:.1f} MB")
-        
-        return layer_info
+        raise PlanetScopeError("All strategies failed")
         
     except ValidationError as e:
-        print(f"❌ Validation error: {e}")
-        return None
+        print(f" Validation error: {e}")
+        return {"success": False, "error": str(e)}
         
     except PlanetScopeError as e:
-        print(f"❌ GeoPackage creation error: {e}")
-        return None
+        print(f" PlanetScope error: {e}")
+        return {"success": False, "error": str(e)}
         
     except Exception as e:
-        print(f"❌ Unexpected error: {e}")
-        # Cleanup partial files
-        if Path(output_path).exists():
-            Path(output_path).unlink()
-        return None
+        print(f" Unexpected error: {e}")
+        return {"success": False, "error": str(e)}
 
-# Use robust creation
-result = robust_geopackage_creation(scenes, "robust_analysis.gpkg", roi)
+# Use robust workflow
+result = robust_geopackage_workflow(milan_roi, "2025-01-01/2025-01-31", "robust.gpkg")
 ```
 
-### Debugging and Diagnostics
+### Common Issues and Solutions
+
+```python
+# Diagnostic function for troubleshooting
+def diagnose_geopackage_issues(roi, time_period):
+    """Diagnose common GeoPackage creation issues."""
+    
+    print(" GeoPackage Creation Diagnostics")
+    print("=" * 40)
+    
+    # Check 1: ROI validation
+    try:
+        from planetscope_py.utils import validate_geometry, calculate_area_km2
+        
+        if hasattr(roi, 'is_valid'):
+            if roi.is_valid:
+                area = calculate_area_km2(roi)
+                print(f" ROI valid, area: {area:.1f} km²")
+                
+                if area > 10000:  # Very large area
+                    print("  Large ROI detected - consider using minimal schema")
+                elif area < 1:    # Very small area
+                    print("  Small ROI detected - may find few scenes")
+            else:
+                print(" Invalid ROI geometry")
+                return False
+        else:
+            print("  ROI type unknown - attempting conversion")
+            
+    except Exception as e:
+        print(f" ROI validation failed: {e}")
+        return False
+    
+    # Check 2: Time period validation
+    try:
+        if "/" in time_period:
+            start_str, end_str = time_period.split("/")
+            from datetime import datetime
+            start_date = datetime.fromisoformat(start_str)
+            end_date = datetime.fromisoformat(end_str)
+            
+            date_diff = (end_date - start_date).days
+            print(f" Time period valid: {date_diff} days")
+            
+            if date_diff > 365:
+                print("  Long time period - may find many scenes")
+            elif date_diff < 7:
+                print("  Short time period - may find few scenes")
+                
+        else:
+            print(f" Time period preset: {time_period}")
+            
+    except Exception as e:
+        print(f" Time period validation failed: {e}")
+        return False
+    
+    # Check 3: Test search
+    try:
+        print("\n🔍 Testing scene search...")
+        test_result = quick_scene_search_and_export(
+            roi=roi,
+            start_date=time_period.split('/')[0] if '/' in time_period else "2025-01-01",
+            end_date=time_period.split('/')[1] if '/' in time_period else "2025-01-31",
+            output_path=None,  # Don't create file
+            cloud_cover_max=1.0  # Accept all scenes for test
+        )
+        
+        if test_result['success']:
+            scenes_found = test_result['scenes_found']
+            print(f" Found {scenes_found} scenes")
+            
+            if scenes_found == 0:
+                print(" Try expanding time period or relaxing cloud cover")
+            elif scenes_found > 1000:
+                print(" Consider using minimal schema for large datasets")
+            else:
+                print(" Good scene count for standard processing")
+                
+        else:
+            print(f" Scene search failed: {test_result.get('error', 'Unknown error')}")
+            return False
+            
+    except Exception as e:
+        print(f" Test search failed: {e}")
+        return False
+    
+    print("\n Diagnostics completed - ready for GeoPackage creation")
+    return True
+
+# Run diagnostics
+if diagnose_geopackage_issues(milan_roi, "2025-01-01/2025-01-31"):
+    print("Proceeding with GeoPackage creation...")
+```
+
+### Debugging and Detailed Logging
 
 ```python
 # Enable detailed logging for debugging
 import logging
 
-logging.basicConfig(level=logging.DEBUG)
-logger = logging.getLogger('planetscope_py.geopackage_manager')
+def debug_geopackage_creation(roi, time_period, output_path):
+    """Create GeoPackage with detailed logging."""
+    
+    # Enable debug logging
+    logging.basicConfig(level=logging.DEBUG)
+    logger = logging.getLogger('planetscope_py')
+    
+    print(" Debug Mode: Detailed GeoPackage Creation")
+    print("=" * 45)
+    
+    # Step-by-step creation with logging
+    try:
+        # Log configuration
+        print(" Configuration:")
+        print(f"   ROI area: {calculate_area_km2(roi):.1f} km²")
+        print(f"   Time period: {time_period}")
+        print(f"   Output path: {output_path}")
+        
+        # Create with debug info
+        result = quick_scene_search_and_export(
+            roi=roi,
+            start_date=time_period.split('/')[0],
+            end_date=time_period.split('/')[1],
+            output_path=output_path,
+            schema="standard",
+            clip_to_roi=True
+        )
+        
+        # Log results
+        print("\n📊 Results:")
+        print(f"   Success: {result['success']}")
+        if result['success']:
+            print(f"   Scenes found: {result['scenes_found']}")
+            print(f"   Coverage ratio: {result['coverage_ratio']:.1%}")
+            print(f"   File created: {result['geopackage_path']}")
+            
+            # Validate result
+            validation = validate_scene_geopackage(result['geopackage_path'])
+            print(f"   Validation: {' Valid' if validation['valid'] else ' Invalid'}")
+            
+        else:
+            print(f"   Error: {result.get('error', 'Unknown error')}")
+        
+        return result
+        
+    except Exception as e:
+        logger.exception("Debug creation failed")
+        print(f" Debug creation failed: {e}")
+        return {"success": False, "error": str(e)}
 
-# Create GeoPackage with detailed logging
-layer_info = geopackage_manager.create_scene_geopackage(
-    scenes=scenes[:5],  # Small test dataset
-    output_path="debug_test.gpkg",
-    roi=roi
-)
-
-# Diagnostic information
-print("Diagnostic Information:")
-print(f"  Schema used: {geopackage_manager.config.attribute_schema}")
-print(f"  CRS: {geopackage_manager.config.target_crs}")
-print(f"  Imagery included: {geopackage_manager.config.include_imagery}")
-print(f"  Processed rasters: {len(geopackage_manager.processed_rasters)}")
+# Use debug creation
+debug_result = debug_geopackage_creation(milan_roi, "2025-01-01/2025-01-31", "debug.gpkg")
 ```
 
 ## Best Practices
 
-### 1. Choose Appropriate Schema
+### 1. Choose Appropriate Schema and Functions
 
 ```python
-# Schema selection guidelines
+# Schema selection guidelines with one-liners
 
 # For quick analysis and small files
-quick_config = GeoPackageConfig(attribute_schema="minimal")
+quick_gpkg = quick_geopackage_export(roi, "last_month", schema="minimal")
 
-# For standard GIS workflows
-standard_config = GeoPackageConfig(attribute_schema="standard")
+# For standard GIS workflows (RECOMMENDED)
+standard_gpkg = create_scene_geopackage(roi, "2025-01-01/2025-01-31")
 
 # For comprehensive analysis and archival
-comprehensive_config = GeoPackageConfig(attribute_schema="comprehensive")
+comprehensive_result = quick_scene_search_and_export(
+    roi, "2025-01-01", "2025-01-31",
+    schema="comprehensive",
+    output_path="comprehensive_analysis.gpkg"
+)
 ```
 
 ### 2. Optimize File Organization
 
 ```python
-# Organized file structure
-def create_organized_outputs(scenes, base_dir="analysis_outputs"):
-    """Create organized GeoPackage outputs."""
+# Organized workflow using one-liners
+def create_organized_analysis(roi, time_period, base_dir="analysis_outputs"):
+    """Create organized analysis outputs using one-liners."""
+    from pathlib import Path
+    
     base_path = Path(base_dir)
     base_path.mkdir(exist_ok=True)
     
-    # Vector data
-    vector_path = base_path / "vector"
-    vector_path.mkdir(exist_ok=True)
+    results = {}
     
-    # Create scene polygons
-    scenes_geopackage = vector_path / "scene_footprints.gpkg"
-    layer_info = geopackage_manager.create_scene_geopackage(
-        scenes=scenes,
-        output_path=scenes_geopackage,
-        roi=roi
+    # 1. Quick overview (minimal schema)
+    overview_path = base_path / "overview.gpkg"
+    overview_result = quick_geopackage_export(
+        roi=roi,
+        time_period=time_period,
+        output_path=str(overview_path),
+        schema="minimal",
+        clip_to_roi=False  # Full footprints for overview
     )
+    results['overview'] = overview_result
     
-    # Raster data (if available)
-    if downloaded_files:
-        raster_path = base_path / "raster"
-        raster_path.mkdir(exist_ok=True)
-        
-        # GeoPackage with imagery
-        imagery_geopackage = raster_path / "scenes_with_imagery.gpkg"
-        imagery_config = GeoPackageConfig(include_imagery=True)
-        imagery_manager = GeoPackageManager(config=imagery_config)
-        
-        imagery_layer_info = imagery_manager.create_scene_geopackage(
-            scenes=scenes,
-            output_path=imagery_geopackage,
-            roi=roi,
-            downloaded_files=downloaded_files
-        )
+    # 2. Detailed analysis (comprehensive schema)
+    detailed_path = base_path / "detailed_analysis.gpkg"
+    detailed_result = quick_scene_search_and_export(
+        roi=roi,
+        start_date=time_period.split('/')[0],
+        end_date=time_period.split('/')[1],
+        output_path=str(detailed_path),
+        schema="comprehensive",
+        clip_to_roi=True
+    )
+    results['detailed'] = detailed_result
     
-    # Metadata exports
-    metadata_path = base_path / "metadata"
-    metadata_path.mkdir(exist_ok=True)
+    # 3. Quality-filtered version
+    quality_path = base_path / "high_quality.gpkg"
+    quality_result = quick_scene_search_and_export(
+        roi=roi,
+        start_date=time_period.split('/')[0],
+        end_date=time_period.split('/')[1],
+        output_path=str(quality_path),
+        cloud_cover_max=0.1,
+        sun_elevation_min=30,
+        quality_category="standard",
+        schema="standard"
+    )
+    results['quality'] = quality_result
     
-    # Export metadata to CSV
-    gdf = gpd.read_file(scenes_geopackage)
-    metadata_df = gdf.drop('geometry', axis=1)
-    metadata_df.to_csv(metadata_path / "scene_metadata.csv", index=False)
-    
-    return {
-        'vector_geopackage': scenes_geopackage,
-        'imagery_geopackage': imagery_geopackage if downloaded_files else None,
-        'metadata_csv': metadata_path / "scene_metadata.csv"
+    # 4. Export metadata summary
+    summary_path = base_path / "analysis_summary.json"
+    summary = {
+        "overview": {
+            "scenes": overview_result.get('scenes_found', 0) if isinstance(overview_result, dict) else "N/A",
+            "file": str(overview_path)
+        },
+        "detailed": {
+            "scenes": detailed_result.get('scenes_found', 0),
+            "coverage": f"{detailed_result.get('coverage_ratio', 0):.1%}",
+            "file": str(detailed_path)
+        },
+        "quality_filtered": {
+            "scenes": quality_result.get('scenes_found', 0),
+            "coverage": f"{quality_result.get('coverage_ratio', 0):.1%}",
+            "file": str(quality_path)
+        },
+        "generated_at": datetime.now().isoformat()
     }
+    
+    import json
+    with open(summary_path, 'w') as f:
+        json.dump(summary, f, indent=2)
+    
+    results['summary_file'] = str(summary_path)
+    
+    print(" Organized Analysis Created:")
+    print(f"   Overview: {overview_result.get('scenes_found', 'N/A')} scenes")
+    print(f"   Detailed: {detailed_result.get('scenes_found', 0)} scenes")
+    print(f"   Quality: {quality_result.get('scenes_found', 0)} scenes")
+    print(f"   Summary: {summary_path}")
+    
+    return results
 
-# Create organized outputs
-outputs = create_organized_outputs(scenes)
+# Create organized analysis
+organized_results = create_organized_analysis(milan_roi, "2025-01-01/2025-01-31")
 ```
 
 ### 3. Version Control and Documentation
 
 ```python
-# Add version and processing information
-def add_processing_metadata(geopackage_path, processing_info):
-    """Add processing metadata to GeoPackage."""
+# Add processing metadata using one-liners
+def documented_geopackage_export(roi, time_period, output_path, **kwargs):
+    """Create GeoPackage with comprehensive documentation."""
     
-    # Create processing information table
-    processing_df = pd.DataFrame([{
-        'processing_date': datetime.now().isoformat(),
-        'library_version': planetscope_py.__version__,
-        'scene_count': processing_info['scene_count'],
-        'roi_area_km2': processing_info['roi_area_km2'],
-        'date_range_start': processing_info['date_range'][0],
-        'date_range_end': processing_info['date_range'][1],
-        'processing_parameters': json.dumps(processing_info['parameters'])
-    }])
-    
-    # Add as non-spatial table
-    processing_df.to_sql(
-        name='processing_metadata',
-        con=sqlite3.connect(geopackage_path),
-        if_exists='replace',
-        index=False
+    # Create the GeoPackage
+    result = quick_scene_search_and_export(
+        roi=roi,
+        start_date=time_period.split('/')[0],
+        end_date=time_period.split('/')[1],
+        output_path=output_path,
+        **kwargs
     )
+    
+    if result['success']:
+        # Create documentation file
+        doc_path = Path(output_path).with_suffix('.json')
+        
+        documentation = {
+            "geopackage_info": {
+                "file_path": result['geopackage_path'],
+                "created_at": datetime.now().isoformat(),
+                "library_version": "planetscope-py v4.0.0"
+            },
+            "processing_parameters": {
+                "roi_area_km2": result.get('roi_area_km2', 0),
+                "time_period": time_period,
+                "search_parameters": result.get('search_parameters', {}),
+                **kwargs
+            },
+            "results_summary": {
+                "scenes_found": result.get('scenes_found', 0),
+                "coverage_ratio": result.get('coverage_ratio', 0),
+                "statistics": result.get('statistics', {}),
+                "date_range": result.get('date_range', {})
+            },
+            "validation": validate_scene_geopackage(result['geopackage_path'])
+        }
+        
+        with open(doc_path, 'w') as f:
+            json.dump(documentation, f, indent=2, default=str)
+        
+        print(f" Documentation created: {doc_path}")
+        result['documentation_file'] = str(doc_path)
+    
+    return result
 
-# Add processing metadata
-processing_info = {
-    'scene_count': len(scenes),
-    'roi_area_km2': calculate_area_km2(roi),
-    'date_range': ('2024-01-01', '2024-12-31'),
-    'parameters': {
-        'cloud_cover_max': 0.3,
-        'attribute_schema': 'comprehensive'
-    }
-}
-
-add_processing_metadata("analysis.gpkg", processing_info)
+# Create documented GeoPackage
+documented_result = documented_geopackage_export(
+    roi=milan_roi,
+    time_period="2025-01-01/2025-01-31",
+    output_path="documented_analysis.gpkg",
+    schema="comprehensive",
+    cloud_cover_max=0.2
+)
 ```
 
-## Examples and Use Cases
+## Complete Workflow Examples
 
-### Complete Workflow Example
+### 1. Simple Analysis (One-Liner Approach)
 
 ```python
-async def complete_geopackage_workflow():
-    """Complete workflow: search, analyze, download, and export."""
-    
-    # 1. Scene discovery
-    query = PlanetScopeQuery()
-    results = query.search_scenes(
-        geometry=roi,
-        start_date="2024-01-01",
-        end_date="2024-06-30",
-        cloud_cover_max=0.2
-    )
-    
-    # 2. Spatial analysis
-    spatial_engine = SpatialDensityEngine()
-    spatial_result = spatial_engine.calculate_density(results['features'], roi)
-    
-    # 3. Temporal analysis
-    temporal_analyzer = TemporalAnalyzer()
-    datacube = temporal_analyzer.create_spatiotemporal_datacube(results['features'], roi)
-    
-    # 4. Asset management
-    asset_manager = AssetManager(query.auth)
-    downloads = await asset_manager.activate_and_download_assets(
-        scenes=results['features'][:20],
-        clip_to_roi=roi
-    )
-    
-    # 5. Create comprehensive GeoPackage
-    config = GeoPackageConfig(
-        include_imagery=True,
-        attribute_schema="comprehensive",
-        clip_to_roi=True
-    )
-    
-    geopackage_manager = GeoPackageManager(config=config)
-    
-    # Get downloaded file paths
-    downloaded_files = [
-        d.downloaded_file_path for d in downloads 
-        if d.status == AssetStatus.COMPLETED
-    ]
-    
-    # Create final GeoPackage
-    layer_info = geopackage_manager.create_scene_geopackage(
-        scenes=results['features'],
-        output_path="complete_analysis.gpkg",
-        roi=roi,
-        downloaded_files=downloaded_files
-    )
-    
-    # Generate report
-    report_path = geopackage_manager.export_geopackage_report(
-        "complete_analysis.gpkg",
-        "analysis_report.json"
-    )
-    
-    return {
-        'geopackage_path': "complete_analysis.gpkg",
-        'layer_info': layer_info,
-        'report_path': report_path,
-        'downloaded_assets': len(downloaded_files)
-    }
+# Complete analysis in just a few lines
+from planetscope_py import create_scene_geopackage, validate_scene_geopackage
+from shapely.geometry import Polygon
 
-# Run complete workflow
-# workflow_result = await complete_geopackage_workflow()
+# Define ROI
+milan_roi = Polygon([
+    [8.7, 45.1], [9.8, 44.9], [10.3, 45.3], [10.1, 45.9],
+    [9.5, 46.2], [8.9, 46.0], [8.5, 45.6], [8.7, 45.1]
+])
+
+# Create GeoPackage (one line!)
+gpkg_path = create_scene_geopackage(milan_roi, "2025-01-01/2025-01-31")
+
+# Validate result
+stats = validate_scene_geopackage(gpkg_path)
+print(f" Created {gpkg_path} with {stats['feature_count']} scenes")
 ```
 
-See the [GeoPackage Export Examples](GeoPackage-Export-Examples) page for detailed workflow examples and use cases.
+### 2. Advanced Analysis with Statistics
+
+```python
+# Advanced analysis with comprehensive statistics
+from planetscope_py import search_and_export_scenes
+
+result = search_and_export_scenes(
+    roi=milan_roi,
+    start_date="2025-01-01",
+    end_date="2025-01-31",
+    output_path="advanced_milan_analysis.gpkg",
+    cloud_cover_max=0.15,
+    sun_elevation_min=25,
+    quality_category="standard",
+    schema="comprehensive"
+)
+
+# Print comprehensive results
+if result['success']:
+    print(f" Analysis Results:")
+    print(f"   Scenes found: {result['scenes_found']}")
+    print(f"   ROI area: {result['roi_area_km2']:.1f} km²")
+    print(f"   Coverage: {result['coverage_ratio']:.1%}")
+    
+    # Detailed statistics
+    stats = result['statistics']
+    if 'cloud_cover' in stats:
+        cc_stats = stats['cloud_cover']
+        print(f"   Cloud cover: {cc_stats['mean']:.1%} avg, {cc_stats['min']:.1%}-{cc_stats['max']:.1%}")
+    
+    if 'satellite_distribution' in stats:
+        sat_dist = stats['satellite_distribution']
+        print(f"   Satellites: {stats['unique_satellites']} unique")
+        for sat_id, count in list(sat_dist.items())[:3]:  # Top 3
+            print(f"     {sat_id}: {count} scenes")
+    
+    # Temporal info
+    date_range = result['date_range']
+    if date_range['start'] and date_range['end']:
+        print(f"   Date range: {date_range['start']} to {date_range['end']}")
+        print(f"   Unique dates: {date_range['unique_dates']}")
+```
+
+### 3. Milan Size Comparison
+
+```python
+# Compare different Milan area sizes using presets
+from planetscope_py import create_milan_geopackage
+
+milan_sizes = ["city_center", "small", "medium", "large"]
+time_period = "2025-01-01/2025-01-31"
+
+print("  Milan Area Size Comparison")
+print("=" * 35)
+
+for size in milan_sizes:
+    try:
+        result_path = create_milan_geopackage(
+            time_period=time_period,
+            size=size,
+            cloud_cover_max=0.3,
+            output_path=f"milan_{size}.gpkg"
+        )
+        
+        # Validate and get stats
+        validation = validate_scene_geopackage(result_path)
+        
+        if validation['valid']:
+            area_stats = validation.get('aoi_statistics', {})
+            total_area = area_stats.get('total_aoi_km2', 0)
+            
+            print(f"✅ {size:12}: {validation['feature_count']:3} scenes, {total_area:6.0f} km²")
+        else:
+            print(f"❌ {size:12}: Failed - {validation['error']}")
+            
+    except Exception as e:
+        print(f"❌ {size:12}: Error - {e}")
+```
+
+### 4. Multi-City Batch Processing
+
+```python
+# Process multiple cities using batch functions
+from planetscope_py import batch_geopackage_export
+from shapely.geometry import box
+
+# Define multiple city ROIs
+cities = {
+    "milan": Polygon([
+        [8.7, 45.1], [9.8, 44.9], [10.3, 45.3], [10.1, 45.9],
+        [9.5, 46.2], [8.9, 46.0], [8.5, 45.6], [8.7, 45.1]
+    ]),
+    "rome": box(12.3, 41.8, 12.7, 42.0),
+    "florence": box(11.1, 43.7, 11.4, 43.9),
+    "venice": box(12.2, 45.3, 12.5, 45.5)
+}
+
+# Batch process all cities
+batch_results = batch_geopackage_export(
+    roi_list=list(cities.values()),
+    time_period="last_month",
+    output_dir="./italian_cities_analysis",
+    cloud_cover_max=0.25,
+    schema="standard",
+    clip_to_roi=True
+)
+
+# Print results summary
+print("🇮🇹 Italian Cities Analysis Results")
+print("=" * 40)
+
+for i, (city_name, roi) in enumerate(cities.items()):
+    roi_key = f"roi_{i+1}"
+    
+    if roi_key in batch_results:
+        result = batch_results[roi_key]
+        
+        if result['success']:
+            validation = result['validation']
+            print(f"✅ {city_name:10}: {validation['feature_count']:3} scenes")
+        else:
+            print(f"❌ {city_name:10}: {result['error']}")
+```
+
+## Integration with Other Modules
+
+### With Density Analysis
+
+```python
+# Combine GeoPackage export with density analysis
+from planetscope_py import analyze_roi_density, export_scenes_to_geopackage
+
+# Run density analysis first
+density_result = analyze_roi_density(
+    roi_polygon=milan_roi,
+    time_period="2025-01-01/2025-01-31",
+    create_visualizations=True,
+    export_geotiff=True
+)
+
+# Export scenes used in analysis to GeoPackage
+if density_result['scenes_found'] > 0:
+    # Get scenes from density result
+    scenes = density_result.get('scenes', [])
+    
+    # Export to GeoPackage with density metadata
+    gpkg_path = export_scenes_to_geopackage(
+        scenes=scenes,
+        output_path="density_analysis_scenes.gpkg",
+        roi=milan_roi,
+        clip_to_roi=True,
+        schema="comprehensive"
+    )
+    
+    print(f" Density analysis scenes exported: {gpkg_path}")
+    print(f" Density stats: mean={density_result['density_result'].stats['mean']:.1f}")
+```
+
+### With Asset Management
+
+```python
+# Combine with asset management for imagery download
+async def complete_imagery_workflow():
+    """Complete workflow with imagery download and GeoPackage export."""
+    
+    # Search and export scenes first
+    result = search_and_export_scenes(
+        roi=milan_roi,
+        start_date="2025-01-01",
+        end_date="2025-01-15",  # Shorter period for download demo
+        cloud_cover_max=0.1,
+        quality_category="standard"
+    )
+    
+    if result['success'] and result['scenes_found'] > 0:
+        print(f" Found {result['scenes_found']} high-quality scenes")
+        
+        # Download assets (if asset management available)
+        try:
+            from planetscope_py import AssetManager
+            
+            # Get scenes from the created GeoPackage
+            import geopandas as gpd
+            gdf = gpd.read_file(result['geopackage_path'])
+            
+            # Convert back to scene format for asset manager
+            scenes_for_download = []
+            for _, row in gdf.head(5).iterrows():  # Download first 5 scenes
+                scene = {
+                    'id': row['scene_id'],
+                    'properties': {
+                        'id': row['scene_id'],
+                        'acquired': row['acquired']
+                    }
+                }
+                scenes_for_download.append(scene)
+            
+            # Download assets
+            from planetscope_py import PlanetScopeQuery
+            query = PlanetScopeQuery()
+            asset_manager = AssetManager(query.auth)
+            
+            downloads = await asset_manager.activate_and_download_assets(
+                scenes=scenes_for_download,
+                clip_to_roi=milan_roi
+            )
+            
+            downloaded_files = [
+                d.downloaded_file_path for d in downloads 
+                if d.status.name == 'COMPLETED'
+            ]
+            
+            if downloaded_files:
+                # Create new GeoPackage with imagery
+                from planetscope_py import GeoPackageManager, GeoPackageConfig
+                
+                config = GeoPackageConfig(
+                    include_imagery=True,
+                    clip_to_roi=True,
+                    attribute_schema="comprehensive"
+                )
+                
+                manager = GeoPackageManager(config=config)
+                imagery_gpkg = manager.create_scene_geopackage(
+                    scenes=scenes_for_download,
+                    output_path="milan_with_imagery.gpkg",
+                    roi=milan_roi,
+                    downloaded_files=downloaded_files
+                )
+                
+                print(f" GeoPackage with imagery: {imagery_gpkg}")
+                print(f"  Downloaded files: {len(downloaded_files)}")
+            
+        except ImportError:
+            print("  Asset management not available - skipping download")
+    
+    return result
+
+# Run complete workflow (uncomment to use)
+# result = await complete_imagery_workflow()
+```
+
+## Migration from Manual Approach
+
+### Before (Manual Approach)
+
+```python
+# OLD: Manual approach (your original code)
+from datetime import datetime
+from shapely.geometry import Polygon
+from planetscope_py import PlanetScopeQuery, GeoPackageManager, GeoPackageConfig
+
+# Create polygon
+milan_polygon = Polygon([
+    [8.7, 45.1], [9.8, 44.9], [10.3, 45.3], [10.1, 45.9],
+    [9.5, 46.2], [8.9, 46.0], [8.5, 45.6], [8.7, 45.1]
+])
+
+# Search scenes
+query = PlanetScopeQuery()
+results = query.search_scenes(
+    geometry=milan_polygon,
+    start_date="2025-01-05",
+    end_date="2025-01-25", 
+    cloud_cover_max=1.0,
+    item_types=["PSScene"]
+)
+
+scenes = results.get('features', [])
+
+# Create GeoPackage
+if scenes:
+    config = GeoPackageConfig(
+        clip_to_roi=True,
+        attribute_schema="standard"
+    )
+    
+    manager = GeoPackageManager(config=config)
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    output_path = f"milan_large_{timestamp}.gpkg"
+    
+    manager.create_scene_geopackage(
+        scenes=scenes,
+        output_path=output_path,
+        roi=milan_polygon
+    )
+```
+
+### After (One-Liner Approach)
+
+```python
+# NEW: One-liner approach (equivalent functionality)
+from planetscope_py import create_scene_geopackage
+from shapely.geometry import Polygon
+
+# Same polygon
+milan_polygon = Polygon([
+    [8.7, 45.1], [9.8, 44.9], [10.3, 45.3], [10.1, 45.9],
+    [9.5, 46.2], [8.9, 46.0], [8.5, 45.6], [8.7, 45.1]
+])
+
+# One-liner equivalent
+gpkg_path = create_scene_geopackage(
+    milan_polygon, 
+    "2025-01-05/2025-01-25", 
+    clip_to_roi=True, 
+    cloud_cover_max=1.0
+)
+
+# Or even simpler with Milan preset:
+# gpkg_path = quick_milan_geopackage("2025-01-05/2025-01-25", size="large")
+```
+
+## Summary
+
+The enhanced GeoPackage Export module provides both **comprehensive control** through the original `GeoPackageManager` class and **simplified workflows** through new one-liner functions:
+
+### Key Benefits of One-Liner Functions:
+- **Reduced complexity**: 20+ lines → 3 lines
+- **Built-in error handling**: Automatic fallback strategies
+- **Comprehensive Planet API support**: All search parameters available
+- **Enhanced metadata**: Improved standard schema with most Planet API fields
+- **Automatic validation**: Built-in quality checks
+- **Batch processing**: Multiple ROIs in single call
+- **Preset configurations**: Common scenarios pre-configured (Milan areas)
+- **Detailed statistics**: Comprehensive analysis results
+
+### When to Use Each Approach:
+
+**Use One-Liner Functions When:**
+- Quick analysis and prototyping
+- Standard workflows
+- Batch processing multiple areas
+- Learning and testing
+- Integration with other planetscope-py modules
+
+**Use Full GeoPackageManager When:**
+- Custom metadata processing
+- Complex raster inclusion workflows
+- Fine-grained control over configuration
+- Advanced error handling requirements
+- Custom schema definitions
+
+Both approaches are fully compatible and can be mixed in the same workflow. The one-liner functions internally use the same robust `GeoPackageManager` infrastructure, ensuring consistent quality and reliability.
