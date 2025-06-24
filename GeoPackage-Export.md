@@ -39,24 +39,45 @@ print(f"Found {result['scenes_found']} scenes, {result['coverage_ratio']:.1%} co
 ### Advanced Usage with Full Control
 
 ```python
-from planetscope_py import GeoPackageManager, GeoPackageConfig
+from planetscope_py import GeoPackageManager, GeoPackageConfig, PlanetScopeQuery
+from shapely.geometry import Polygon
 
-# Initialize GeoPackage manager with custom configuration
+# Step 1: Define your region of interest
+milan_polygon = Polygon([
+    [8.7, 45.1], [9.8, 44.9], [10.3, 45.3], [10.1, 45.9],
+    [9.5, 46.2], [8.9, 46.0], [8.5, 45.6], [8.7, 45.1]
+])
+
+# Step 2: Search for scenes
+query = PlanetScopeQuery()
+results = query.search_scenes(
+    geometry=milan_polygon,
+    start_date="2025-01-01",
+    end_date="2025-01-31",
+    cloud_cover_max=0.3,
+    item_types=["PSScene"]
+)
+
+# Step 3: Initialize GeoPackage manager with custom configuration
 config = GeoPackageConfig(
-    include_imagery=True,
+    include_imagery=False,  # Set to True only if you have downloaded imagery files
     clip_to_roi=True,
-    attribute_schema="comprehensive"
+    attribute_schema="standard"
 )
 
 geopackage_manager = GeoPackageManager(config=config)
 
-# Create comprehensive GeoPackage
+# Step 4: Create comprehensive GeoPackage
 layer_info = geopackage_manager.create_scene_geopackage(
     scenes=results['features'],
     output_path="milan_analysis.gpkg",
-    roi=roi,
-    downloaded_files=downloaded_file_paths
+    roi=milan_polygon
+    # Note: only include downloaded_files parameter if you have actual imagery files
 )
+
+print(f" GeoPackage created: milan_analysis.gpkg")
+print(f" Features: {layer_info.feature_count}")
+print(f" Geometry type: {layer_info.geometry_type}")
 ```
 
 ## One-Line Functions Reference
