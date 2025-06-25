@@ -192,10 +192,24 @@ if 'satellite_distribution' in stats:
 ### 5. Batch Processing
 
 ```python
-from planetscope_py import batch_geopackage_export
+from planetscope_py import batch_geopackage_export, validate_geometry
+from shapely.geometry import Polygon
+
+# Milan (9.19°E, 45.46°N) - 5000 km²
+milan_roi = Polygon([
+    (8.648, 45.142),   # Bottom-left
+    (9.732, 45.142),   # Bottom-right  
+    (9.732, 45.778),   # Top-right
+    (8.648, 45.778),   # Top-left
+    (8.648, 45.142)    # Close
+])
+
+# Import Shapefiles or GEOJSON or WKT files and parse it through validate_geometry function to get the polygon
+rome_roi = validate_geometry(r"C:\path\to\directory\rome.geojson")
+florence_roi = validate_geometry(r"C:\path\to\directory\shapefiles\Florence.shp")
 
 # Process multiple ROIs in one call
-roi_list = [milan_roi, rome_roi, florence_roi]
+roi_list = [rome_roi, florence_roi, milan_roi]
 results = batch_geopackage_export(
     roi_list=roi_list,
     time_period="last_month",
