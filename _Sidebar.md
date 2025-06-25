@@ -4,6 +4,7 @@
 - [Home](Home)
 - [Installation & Setup](Installation-&-Setup)
 - [Authentication Guide](Authentication-Guide)
+- [Interactive Manager and Preview Manager](Interactive-Manager-and-Preview-Manager)
 
 **Core Features**
 - [Scene Discovery](Scene-Discovery)
