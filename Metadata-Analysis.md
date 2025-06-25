@@ -64,7 +64,6 @@ print(f"Overall Quality: {metadata['overall_quality']:.2f}")
 - `cloud_cover`: Cloud coverage fraction (0.0-1.0)
 - `sun_elevation`: Sun elevation angle (degrees)
 - `sun_azimuth`: Sun azimuth angle (degrees)
-- `usable_data`: Usable data fraction (when available)
 - `ground_control`: Ground control availability
 
 #### Geometric Properties
