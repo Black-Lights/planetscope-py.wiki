@@ -22,17 +22,20 @@ The `GeoPackageManager` and enhanced one-liner functions create professional Geo
 ### NEW: One-Line Functions (Recommended for Most Users)
 
 ```python
-from planetscope_py import create_scene_geopackage, quick_milan_geopackage
+from planetscope_py import create_scene_geopackage, create_milan_geopackage
+from shapely.geometry import box
+
+milan_roi = box(9.04, 45.40, 9.28, 45.52)
 
 # Simplest usage - create GeoPackage with scene footprints
-gpkg_path = create_scene_geopackage(milan_polygon, "2025-01-01/2025-01-31")
+gpkg_path = create_scene_geopackage(milan_roi, "2025-01-01/2025-01-31")
 
 # Milan area presets with different sizes
-milan_gpkg = quick_milan_geopackage("last_month", size="large")
+milan_gpkg = create_milan_geopackage("last_month", size="large")
 
 # Search and export with comprehensive statistics
-from planetscope_py import search_and_export_scenes
-result = search_and_export_scenes(roi, "2025-01-01", "2025-01-31")
+from planetscope_py import quick_scene_search_and_export  
+result = quick_scene_search_and_export(milan_roi, "2025-01-01", "2025-01-31")
 print(f"Found {result['scenes_found']} scenes, {result['coverage_ratio']:.1%} coverage")
 ```
 
