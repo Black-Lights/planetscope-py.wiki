@@ -245,10 +245,10 @@ gpkg_path = export_scenes_to_geopackage(
 ### 7. Validation and Quality Assurance
 
 ```python
-from planetscope_py import validate_scene_geopackage
+from planetscope_py import validate_geopackage_output
 
 # Validate created GeoPackage
-validation = validate_scene_geopackage("output.gpkg")
+validation = validate_geopackage_output("clipped.gpkg")
 
 if validation['valid']:
     print(f" Valid GeoPackage:")
