@@ -175,7 +175,7 @@ print("Workflow functions imported successfully")
 import planetscope_py
 planetscope_py.check_module_status()
 
-# Expected output: 14/14 components available (v4.0.1+)
+# Expected output: 12/14 components available (v4.0.1+)
 ```
 
 ### 3. Run Test Suite
