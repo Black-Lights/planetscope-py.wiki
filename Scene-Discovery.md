@@ -107,20 +107,6 @@ for i, result in enumerate(batch_results):
         print(f"Region {i+1}: Error - {result['error']}")
 ```
 
-## Quality-Based Filtering
-
-### Filter by Scene Quality
-
-```python
-# Search for scenes
-results = query.search_scenes(
-    geometry=milan_polygon,
-    start_date="2024-01-01",
-    end_date="2024-03-31"
-)
-
-```
-
 ## Scene Statistics
 
 ### Get Collection Statistics
