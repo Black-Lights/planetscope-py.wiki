@@ -24,7 +24,7 @@ This guide will help you install and configure planetscope-py for your developme
 All core functionality works immediately:
 ```bash
 # Install from PyPI with all core features
-pip install planetscope-py
+pip install planetscope-py  # NOTE: Create virtual environment.
 ```
 
 This includes:
