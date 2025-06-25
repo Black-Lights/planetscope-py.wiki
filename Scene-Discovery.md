@@ -112,22 +112,13 @@ for i, result in enumerate(batch_results):
 ### Filter by Scene Quality
 
 ```python
-# Search for scenes first
+# Search for scenes
 results = query.search_scenes(
     geometry=milan_polygon,
     start_date="2024-01-01",
     end_date="2024-03-31"
 )
 
-# Filter by quality criteria
-high_quality_scenes = query.filter_scenes_by_quality(
-    scenes=results['features'],
-    min_quality=0.8,           # Minimum overall quality score
-    max_cloud_cover=0.1,       # Maximum 10% cloud cover
-    exclude_night=True         # Exclude night-time scenes
-)
-
-print(f"High quality scenes: {len(high_quality_scenes)}")
 ```
 
 ## Scene Statistics
