@@ -162,8 +162,8 @@ from planetscope_py import quick_scene_search_and_export
 # Comprehensive search and export with detailed results
 result = quick_scene_search_and_export(
     roi=milan_polygon,
-    start_date="2025-01-01",
-    end_date="2025-01-31",
+    start_date="2024-01-01",
+    end_date="2024-12-31",
     output_path="detailed_analysis.gpkg",
     cloud_cover_max=0.1,
     sun_elevation_min=30,
