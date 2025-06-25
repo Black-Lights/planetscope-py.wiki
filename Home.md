@@ -378,7 +378,7 @@ We welcome contributions! Please see our [Contributing Guide](Contributing-Guide
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See the [LICENSE](https://github.com/Black-Lights/planetscope-py/blob/main/LICENSE) file for details.
 
 ## Acknowledgments
 
