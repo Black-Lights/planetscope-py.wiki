@@ -46,8 +46,7 @@ map_obj  # Draw your polygon and export as 'roi_selection.geojson'
 
 ### 2. Preview Satellite Imagery
 ```python
-from planetscope_py import quick_preview_with_shapely, PlanetScopeQuery
-from planetscope_py import jupyter_get_shapely_roi
+from planetscope_py import quick_preview_with_shapely, PlanetScopeQuery, jupyter_get_shapely_roi
 
 roi_polygon = jupyter_get_shapely_roi("roi_selection.geojson")
 print(f"ROI type: {type(roi_polygon)}")
