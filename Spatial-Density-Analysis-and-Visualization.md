@@ -32,7 +32,7 @@ from shapely.geometry import box
 milan_roi = box(9.04, 45.40, 9.28, 45.52)
 
 # Complete analysis in 1 line
-result = quick_planet_analysis(milan_roi, "last_month")
+result = quick_planet_analysis(milan_roi, "last_month", clip_to_roi = True)
 
 print(f"Found {result['scenes_found']} scenes")
 print(f"Mean density: {result['summary']['mean_density']:.1f}")
@@ -41,7 +41,9 @@ print(f"Mean density: {result['summary']['mean_density']:.1f}")
 result = quick_planet_analysis(
     milan_roi, "last_month", 
     cloud_cover_max=0.1,  # Only 10% cloud cover max
-    resolution=30
+    resolution=30,
+    clip_to_roi = True
+
 )
 ```
 
@@ -138,14 +140,16 @@ result = quick_planet_analysis(
 # Basic analysis with cloud filtering
 result = quick_planet_analysis(
     milan_roi, "last_month", 
-    cloud_cover_max=0.1
+    cloud_cover_max=0.1,
+    clip_to_roi = True
 )
 
 # High-resolution analysis
 result = quick_planet_analysis(
     milan_roi, "2025-01-01/2025-01-31",
     resolution=10.0,
-    max_scenes_footprint=500
+    max_scenes_footprint=500,
+    clip_to_roi = True
 )
 
 # Memory-optimized for large areas
@@ -154,7 +158,8 @@ result = quick_planet_analysis(
     resolution=100.0,
     method="adaptive_grid",
     max_memory_gb=8.0,
-    chunk_size_km=50.0
+    chunk_size_km=50.0,
+    clip_to_roi = True
 )
 
 # Custom output without visualizations
@@ -163,7 +168,8 @@ result = quick_planet_analysis(
     output_dir="./custom_analysis",
     create_visualizations=False,
     export_geotiff=True,
-    show_plots=False
+    show_plots=False,
+    clip_to_roi = True
 )
 ```
 
