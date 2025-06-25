@@ -224,13 +224,7 @@ stats = {
 
 The system uses intelligent fallback logic for maximum compatibility:
 
-#### Combined Logic (when both cloud_cover and usable_data available)
-- **Excellent**: cloud_cover ≤ 0.1 AND usable_data ≥ 0.9
-- **Good**: cloud_cover ≤ 0.2 AND usable_data ≥ 0.8  
-- **Fair**: cloud_cover ≤ 0.4 AND usable_data ≥ 0.7
-- **Poor**: All other combinations
-
-#### Fallback Logic (when usable_data missing - Real Planet API scenario)
+#### Logic 
 - **Excellent**: cloud_cover ≤ 0.05
 - **Good**: cloud_cover ≤ 0.15
 - **Fair**: cloud_cover ≤ 0.30
@@ -243,7 +237,6 @@ The system uses intelligent fallback logic for maximum compatibility:
 quality_scores = {
     "cloud_cover": 0.95,    # 1 - cloud_cover (higher = better)
     "sun_elevation": 0.85,  # sun_elevation / 60.0 (normalized)
-    "usable_data": 0.92,    # Direct usable data fraction
     "ground_control": 1.0   # 1.0 if available, 0.8 if not
 }
 
