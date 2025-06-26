@@ -23,7 +23,7 @@ PlanetScope-py provides **simple, user-friendly interactive visualization tools*
 - **Analysis Functions**: Complete spatial and temporal analysis with quality filtering
 - **GeoPackage Export**: Professional GIS-ready export with comprehensive metadata
 
-![Workflow Overview](https://raw.githubusercontent.com/Black-Lights/planetscope-py/main/docs/images/workflow-overview.svg)
+![Workflow Overview](https://raw.githubusercontent.com/Black-Lights/planetscope-py/main/docs/images/workflow_overview.svg)
 
 **Why use these tools?**
 - **Visual ROI Selection**: Draw polygons on maps instead of coding coordinates
@@ -310,8 +310,6 @@ gpkg_path = create_scene_geopackage(
 
 Creates a professional GIS file containing satellite scene footprints with comprehensive metadata. The file can be opened directly in QGIS, ArcGIS, or other GIS software. Each scene footprint includes quality metrics, acquisition dates, cloud cover, and geometric properties.
 
-![GeoPackage in QGIS](https://raw.githubusercontent.com/Black-Lights/planetscope-py/main/docs/images/geopackage-qgis.png)
-
 The exported GeoPackage contains vector polygons representing each satellite scene's footprint. Attributes include scene ID, acquisition date, cloud cover percentage, quality metrics, and geometry calculations. This allows for professional analysis in any GIS software.
 
 #### 2. `quick_geopackage_export(roi, time_period="last_month", **kwargs)`
@@ -345,7 +343,6 @@ gpkg_path = quick_geopackage_export(
 
 Creates a professional GIS file containing satellite scene footprints with comprehensive metadata. The file can be opened directly in QGIS, ArcGIS, or other GIS software. Each scene footprint includes quality metrics, acquisition dates, cloud cover, and geometric properties.
 
-![GeoPackage in QGIS](https://raw.githubusercontent.com/Black-Lights/planetscope-py/main/docs/images/geopackage-qgis.png)
 
 The exported GeoPackage contains vector polygons representing each satellite scene's footprint. Attributes include scene ID, acquisition date, cloud cover percentage, quality metrics, and geometry calculations. This allows for professional analysis in any GIS software.
 
@@ -382,7 +379,7 @@ This function automatically searches for Planet scenes, applies quality filters,
 
 ### Complete Jupyter Workflow
 
-![Complete Workflow](https://raw.githubusercontent.com/Black-Lights/planetscope-py/main/docs/images/complete-workflow.svg)
+![Complete Workflow](https://raw.githubusercontent.com/Black-Lights/planetscope-py/main/docs/images/complete_workflow.svg)
 
 This diagram shows the complete workflow from ROI selection to final analysis and export.
 
@@ -428,7 +425,7 @@ This complete workflow takes you from drawing an ROI to having professional anal
 
 ### Quality-Focused Workflow
 
-![Quality Filtering](https://raw.githubusercontent.com/Black-Lights/planetscope-py/main/docs/images/quality-filtering.svg)
+![Quality Filtering](https://raw.githubusercontent.com/Black-Lights/planetscope-py/main/docs/images/quality_filtering.svg)
 
 Apply consistent quality filters across all workflow steps for the best results.
 
