@@ -155,7 +155,6 @@ Quick preview with quality filtering for actual satellite imagery.
 - `cloud_cover_max` (float, default=0.2): Maximum cloud cover (0.0-1.0)
 - `sun_elevation_min` (float): Minimum sun elevation in degrees
 - `ground_control` (bool): Require ground control points
-- `quality_category` (str): Required quality category ("standard", "test")
 - `item_types` (list, default=["PSScene"]): Planet item types to search
 
 **Returns:** Folium map with satellite imagery overlays
@@ -169,7 +168,6 @@ preview_map = quick_preview_with_shapely(
     max_scenes=20,
     cloud_cover_max=0.0,        # Zero cloud cover
     sun_elevation_min=40,       # Good lighting
-    quality_category="standard" # Standard quality
 )
 ```
 
