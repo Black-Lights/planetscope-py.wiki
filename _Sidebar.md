@@ -11,7 +11,7 @@
 - [Metadata Analysis](Metadata-Analysis)
 - [Spatial Density Analysis and Visualization](Spatial-Density-Analysis-and-Visualization)
 - [Rate Limiting & Performance](Rate-Limiting-and-Performance)
-a
+
 **Advanced Analysis**
 - [Temporal Analysis](Temporal-Analysis)
 - [Asset Management](Asset-Management)
